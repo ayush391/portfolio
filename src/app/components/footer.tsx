@@ -60,7 +60,7 @@ export default function Footer({ location, socials }: FooterProps) {
     >
       <div
         data-card
-        className="grid gap-3 rounded-3xl bg-ink p-5 text-white md:grid-cols-[1fr_auto] md:items-center md:gap-x-8 md:gap-y-2 md:rounded-[2rem] md:px-12 md:py-11"
+        className="grid gap-3 rounded-3xl bg-contact p-5 text-white shadow-rim md:grid-cols-[1fr_auto] md:items-center md:gap-x-8 md:gap-y-2 md:rounded-[2rem] md:px-12 md:py-11"
       >
         <h2 className="font-display text-2xl md:text-[2rem]">Get in touch</h2>
         {email && (

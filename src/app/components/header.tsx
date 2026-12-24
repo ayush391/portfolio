@@ -4,6 +4,7 @@ import type { Profile, SocialLink } from "@/sanity/lib/queries";
 import Image from "next/image";
 import { useFirstLoad } from "./anim/use-first-load";
 import Dock from "./dock";
+import ModeToggle from "./mode-toggle";
 import { COLUMN, JUMP_TARGET } from "./section";
 
 interface HeaderProps {
@@ -21,8 +22,10 @@ export default function Header({ profile, socials }: HeaderProps) {
       id="about"
       tabIndex={-1}
       // The section nav returns to the very top of the page, margin included.
-      className={`${COLUMN} ${JUMP_TARGET} grid scroll-mt-16 grid-cols-[116px_1fr] items-end gap-x-[1.125rem] gap-y-4 md:grid-cols-[250px_1fr] md:items-center md:gap-x-12`}
+      className={`${COLUMN} ${JUMP_TARGET} relative grid scroll-mt-16 grid-cols-[116px_1fr] items-end gap-x-[1.125rem] gap-y-4 md:grid-cols-[250px_1fr] md:items-center md:gap-x-12`}
     >
+      {/* In the free corner above the name, the one place with room on every screen. */}
+      <ModeToggle className={`-top-2.5 md:top-5 ${arrive("sky")}`} />
       {profile.image && (
         <div
           className={`h-[132px] overflow-hidden rounded-3xl md:row-span-3 md:h-[310px] md:rounded-[2rem] ${arrive("portrait")}`}

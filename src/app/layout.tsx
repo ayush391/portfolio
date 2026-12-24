@@ -1,8 +1,9 @@
 import { getProfile } from "@/sanity/lib/queries";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Nunito, Rammetto_One } from "next/font/google";
 import Navigation from "./components/navigation";
 import "./globals.css";
+import { MODE_SCRIPT } from "./mode";
 import { SITE_URL } from "./site";
 
 const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
@@ -36,14 +37,24 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+export const viewport: Viewport = { colorScheme: "light dark" };
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`}>
-      <body className="bg-white font-sans text-neutral-900">
+    <html
+      lang="en"
+      className={`${body.variable} ${display.variable}`}
+      // The script below adds the mode to it.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+      </head>
+      <body className="bg-page font-sans text-fg">
         {children}
         <Navigation />
       </body>

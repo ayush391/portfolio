@@ -10,8 +10,8 @@ import { COLUMN, JUMP_TARGET, SectionHeading } from "./section";
 /** Jobs opened on a phone, for when the visitor comes back to this page. */
 const openJobs = new Set<string>();
 
-/** One blue, lighter the further back the job is. */
-const TINTS = ["#cfdbe6", "#dde6ee", "#e8eef4", "#f1f5f8"];
+/** One blue, closer to the page the further back the job is. Set in globals.css. */
+const TINTS = [1, 2, 3, 4].map((tint) => `var(--job-${tint})`);
 
 /** A stack like the projects', quieter: the next card covers the end of this one. */
 export default function Experience({ jobs }: { jobs: Job[] }) {
@@ -49,7 +49,7 @@ export default function Experience({ jobs }: { jobs: Job[] }) {
           <li
             key={job._id}
             data-job
-            className="group/job relative -mb-6 rounded-t-3xl shadow-[0_-5px_16px_#152a3e14] last:mb-0 last:rounded-b-3xl"
+            className="group/job relative -mb-6 rounded-t-3xl shadow-job last:mb-0 last:rounded-b-3xl"
             style={{ background: TINTS[Math.min(index, TINTS.length - 1)] }}
           >
             <JobCard job={job} preview={index === 0 ? 2 : 0} />
@@ -94,7 +94,7 @@ function JobCard({ job, preview }: JobCardProps) {
   );
 
   return (
-    <article className="px-5 pb-6 text-ink group-last/job:pb-0 md:grid md:grid-cols-[304px_1fr] md:gap-x-8 md:px-8 md:pb-12 md:pt-7 md:group-last/job:pb-7">
+    <article className="px-5 pb-6 text-job group-last/job:pb-0 md:grid md:grid-cols-[304px_1fr] md:gap-x-8 md:px-8 md:pb-12 md:pt-7 md:group-last/job:pb-7">
       <div className="relative flex items-start gap-3 py-4 md:gap-3.5 md:py-0">
         <div className="min-w-0 flex-1">
           <h3 className="text-balance font-display text-lg leading-tight md:text-xl">
@@ -106,7 +106,7 @@ function JobCard({ job, preview }: JobCardProps) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="relative z-[1] py-3 underline decoration-ink/45 decoration-1 underline-offset-4 hover:decoration-current active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
+                className="relative z-[1] py-3 underline decoration-job-link decoration-1 underline-offset-4 hover:decoration-current active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
               >
                 {company}
               </a>
@@ -121,7 +121,7 @@ function JobCard({ job, preview }: JobCardProps) {
                   {...button}
                   aria-label={`${role}, ${company}: details`}
                   // The whole top of the card opens and closes it.
-                  className="-my-3 -ml-1.5 -mr-4 inline-flex h-11 w-11 items-center justify-center rounded-full align-middle after:absolute after:inset-0 active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-blue-700 md:hidden [@media(scripting:none)]:hidden"
+                  className="-my-3 -ml-1.5 -mr-4 inline-flex h-11 w-11 items-center justify-center rounded-full align-middle after:absolute after:inset-0 active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-focus md:hidden [@media(scripting:none)]:hidden"
                 >
                   {chevron}
                 </button>
@@ -131,7 +131,7 @@ function JobCard({ job, preview }: JobCardProps) {
         </div>
         <div
           data-logo
-          className="flex h-10 w-10 shrink-0 items-start justify-end md:order-first md:justify-start"
+          className="logo-plate flex h-10 w-10 shrink-0 items-start justify-end md:order-first md:justify-start"
         >
           <SanityImage
             image={logo}
@@ -155,7 +155,7 @@ function JobCard({ job, preview }: JobCardProps) {
         {preview > 0 && more > 0 && (
           <button
             {...button}
-            className="flex h-12 w-full items-center gap-2 border-t border-ink/15 font-extrabold active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 md:hidden [@media(scripting:none)]:hidden"
+            className="flex h-12 w-full items-center gap-2 border-t border-job-line font-extrabold active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus md:hidden [@media(scripting:none)]:hidden"
           >
             {open ? "Show less" : `Show ${more} more`}
             {chevron}
@@ -179,7 +179,7 @@ function Points({ points, first, className = "" }: PointsProps) {
       {points.map((point, index) => (
         <li
           key={point}
-          className={`border-t border-ink/15 py-[0.6875rem] leading-normal md:py-2.5 ${
+          className={`border-t border-job-line py-[0.6875rem] leading-normal md:py-2.5 ${
             first ? "md:first:border-0 md:first:pt-0" : ""
           }`}
           style={{ "--i": index } as React.CSSProperties}

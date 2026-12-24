@@ -140,12 +140,12 @@ export default function Projects({ projects }: { projects: Project[] }) {
                   "--on-card": project.foreground,
                 } as React.CSSProperties
               }
-              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:shadow-[0_-6px_20px_#00000024] max-md:[background:var(--card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:focus-visible:outline-offset-4 md:focus-visible:outline-blue-700 ${
+              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:shadow-card max-md:[background:var(--card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:focus-visible:outline-offset-4 md:focus-visible:outline-focus ${
                 index < projects.length - 1 ? OVERLAPPED.card : ""
               }`}
             >
               <div
-                className={`rounded-[inherit] transition duration-[400ms] ease-arrive max-md:absolute max-md:inset-0 md:group-hover:-translate-y-2.5 md:group-hover:shadow-[0_18px_30px_#00000026] motion-reduce:transition-none ${
+                className={`rounded-[inherit] transition duration-[400ms] ease-arrive max-md:absolute max-md:inset-0 md:shadow-rim md:group-hover:-translate-y-2.5 md:group-hover:shadow-card-raised motion-reduce:transition-none ${
                   index < projects.length - 1 ? OVERLAPPED.surface : ""
                 }`}
               >
@@ -180,7 +180,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
                   </ProjectPart>
                   <ProjectPart slug={project.slug} part="detail">
                     <p
-                      className={`${PROJECT_PART} leading-snug max-md:mt-1 md:text-neutral-600`}
+                      className={`${PROJECT_PART} leading-snug max-md:mt-1 md:text-muted`}
                     >
                       {project.summary}
                     </p>
@@ -222,7 +222,7 @@ function ArrowButton({
     <button
       type="button"
       aria-label={label}
-      className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-900 text-white transition-opacity hover:opacity-80 active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-25"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-button text-on-button transition-opacity hover:opacity-80 active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-25"
       {...props}
     >
       {children}

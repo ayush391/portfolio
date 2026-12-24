@@ -123,12 +123,12 @@ export default function SectionNav({ name, photo }: SectionNavProps) {
       }`}
     >
       <ul
-        className={`pointer-events-auto relative flex rounded-full bg-white p-1 shadow-[0_4px_20px_#00000033] ring-1 ring-black/5 ${firstLoad ? "arrive-nav" : ""}`}
+        className={`pointer-events-auto relative flex rounded-full bg-bar p-1 shadow-[0_4px_20px_#00000033] ring-1 ring-bar-edge ring-offset-bar ${firstLoad ? "arrive-nav" : ""}`}
       >
         <span
           ref={marker}
           aria-hidden
-          className="absolute bottom-1 left-0 top-1 rounded-full bg-neutral-900 opacity-0 transition-[transform,width,opacity] duration-[400ms] ease-travel motion-reduce:transition-none"
+          className="absolute bottom-1 left-0 top-1 rounded-full bg-button opacity-0 transition-[transform,width,opacity] duration-[400ms] ease-travel motion-reduce:transition-none"
         />
         {SECTIONS.map(({ id, label }) => (
           <li key={id}>
@@ -136,10 +136,10 @@ export default function SectionNav({ name, photo }: SectionNavProps) {
               href={`#${id}`}
               aria-current={current === id || undefined}
               onClick={(event) => jump(event, id)}
-              className={`relative flex h-11 items-center rounded-full text-xs font-bold text-neutral-600 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 active:opacity-60 min-[360px]:text-sm ${
+              className={`relative flex h-11 items-center rounded-full text-xs font-bold text-muted transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus active:opacity-60 min-[360px]:text-sm ${
                 id === "about" && photo
                   ? "group w-11 justify-center"
-                  : "px-1.5 aria-[current]:text-white min-[360px]:px-2 min-[390px]:px-2.5 min-[430px]:px-3"
+                  : "px-1.5 aria-[current]:text-on-button min-[360px]:px-2 min-[390px]:px-2.5 min-[430px]:px-3"
               }`}
             >
               {id === "about" && photo ? (

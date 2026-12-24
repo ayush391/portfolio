@@ -2,6 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Day and night, side by side. The device decides which, until mode.ts says otherwise.
+   At night the page is ink, and what can be pressed is lit. */
+:root {
+    color-scheme: light dark;
+
+    --page: light-dark(#fff, #0e1b2a);
+    --fg: light-dark(#171717, #e4ecf2);
+    --muted: light-dark(#525252, #a9bbc9);
+    /* Skills the picked project didn't use. */
+    --dim: light-dark(#737373, #7f94a5);
+    --rule: light-dark(#e5e5e5, #26394a);
+    --focus: light-dark(#1d4ed8, #9ccaf5);
+
+    --button: light-dark(#171717, #f3e4c3);
+    --on-button: light-dark(#fff, #152a3e);
+    --lamp: #f3e4c3;
+
+    /* The bars that hold the links and the section nav. */
+    --bar: light-dark(#fff, #1b3045);
+    --bar-edge: light-dark(rgb(0 0 0 / 0.05), rgb(228 236 242 / 0.12));
+    --shadow-bar: 0 4px 20px light-dark(#00000026, #00000059);
+
+    /* Shadows don't show on a dark page, so there the moon catches the edges. */
+    --rim: 0 0 0 1px light-dark(transparent, rgb(214 230 243 / 0.2));
+    --shadow-card: var(--rim), 0 -6px 20px light-dark(#00000024, #00000080);
+    --shadow-job: 0 -5px 16px light-dark(#152a3e14, #0000004d),
+        0 -1px 0 light-dark(transparent, rgb(214 230 243 / 0.18));
+
+    --job: light-dark(#152a3e, #e4ecf2);
+    --job-1: light-dark(#cfdbe6, #2a4862);
+    --job-2: light-dark(#dde6ee, #233d54);
+    --job-3: light-dark(#e8eef4, #1c3347);
+    --job-4: light-dark(#f1f5f8, #17293a);
+    --job-line: light-dark(rgb(21 42 62 / 0.15), rgb(228 236 242 / 0.16));
+    --job-link: light-dark(rgb(21 42 62 / 0.45), rgb(228 236 242 / 0.5));
+    /* Some logos have black parts. */
+    --plate: light-dark(transparent, #dde6ee);
+
+    --contact: light-dark(#152a3e, #2a4862);
+}
+
+:root[data-mode="day"] {
+    color-scheme: light;
+}
+
+:root[data-mode="night"] {
+    color-scheme: dark;
+}
+
 :root {
     overflow-x: hidden;
     /* Room above jump targets, and focused links kept clear of the section nav. */
@@ -73,6 +122,10 @@ body {
 
     .arrive-dock li {
         animation: icon-pop 0.6s var(--arrive) calc(0.51s + var(--i) * 0.06s) backwards;
+    }
+
+    .arrive-sky .sky-wheel {
+        animation: sky-turn 1.2s var(--arrive) 0.5s backwards;
     }
 
     .arrive-nav {
@@ -148,6 +201,12 @@ body {
     }
 }
 
+@keyframes sky-turn {
+    from {
+        transform: rotate(-80deg);
+    }
+}
+
 @keyframes nav-rise {
     from {
         transform: translateY(90px);
@@ -174,6 +233,38 @@ body {
     to {
         transform: translateY(-14px);
     }
+}
+
+/* The day and night toggle. The wheel turns around a point below the window. */
+.sky {
+    transition: background-color 0.6s;
+}
+
+.sky-wheel {
+    transform-origin: 50% 50%;
+    transition: rotate 0.8s var(--travel), transform 0.4s var(--arrive);
+}
+
+[data-mode="night"] .sky-wheel {
+    rotate: 180deg;
+}
+
+[data-mode="day"] .by-night,
+[data-mode="night"] .by-day {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .sky:hover .sky-wheel {
+        transform: rotate(14deg);
+    }
+}
+
+/* A company's logo, on a tile like the ones in Skills at night. */
+.logo-plate {
+    border-radius: 9px;
+    background: var(--plate);
+    box-shadow: 0 0 0 4px var(--plate);
 }
 
 /* A job's points on phones, closed until it is opened. Wider screens and visitors
@@ -221,15 +312,19 @@ body {
 
 .skill-used {
     background-size: 100% 100%;
+    box-shadow: var(--rim);
     color: var(--on-mark);
     transition: background-size 0.45s var(--arrive) calc(var(--i) * 0.045s),
+        box-shadow 0.45s calc(var(--i) * 0.045s),
         color 0.2s calc(var(--i) * 0.045s);
 }
 
 @media (prefers-reduced-motion: reduce) {
     .fold,
     .skill,
-    .skill-used {
+    .skill-used,
+    .sky,
+    .sky-wheel {
         transition: none;
     }
 }
@@ -308,6 +403,67 @@ body {
 
 ::view-transition-group(section-nav) {
     z-index: 4;
+}
+
+/* Changing between day and night. Night comes down over the page with a curved edge,
+   like the earth's shadow, and lifts the same way. The toggle stays on top of it. */
+:root[data-changing] nav {
+    view-transition-name: none;
+}
+
+:root[data-changing] .sky {
+    view-transition-name: sky;
+}
+
+:root[data-changing] *:not(.sky, .sky *) {
+    transition: none !important;
+}
+
+:root[data-changing]::view-transition-old(root),
+:root[data-changing]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+:root[data-changing="night"]::view-transition-new(root) {
+    animation: nightfall 0.9s var(--travel) both;
+}
+
+:root[data-changing="day"]::view-transition-old(root) {
+    z-index: 1;
+    animation: nightlift 0.9s var(--travel) both;
+}
+
+::view-transition-group(sky) {
+    z-index: 2;
+}
+
+::view-transition-old(sky) {
+    display: none;
+}
+
+::view-transition-new(sky) {
+    animation: none;
+}
+
+@keyframes nightfall {
+    from {
+        clip-path: ellipse(150% 0% at 50% 0%);
+    }
+
+    to {
+        clip-path: ellipse(150% 108% at 50% 0%);
+    }
+}
+
+@keyframes nightlift {
+    from {
+        clip-path: ellipse(150% 108% at 50% 0%);
+    }
+
+    to {
+        clip-path: ellipse(150% 0% at 50% 0%);
+    }
 }
 
 @keyframes page-fade-out {

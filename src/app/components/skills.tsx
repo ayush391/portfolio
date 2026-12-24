@@ -105,8 +105,8 @@ export default function Skills({ skills, projects }: SkillsProps) {
                   title={title}
                   aria-pressed={picked === slug}
                   onClick={() => pick(slug)}
-                  className={`flex h-[50px] w-full items-center justify-center rounded-[14px] transition duration-[250ms] ease-travel hover:-translate-y-1.5 active:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 motion-reduce:transition-none md:h-14 md:w-14 md:rounded-2xl ${
-                    picked === slug ? "-translate-y-1.5 shadow-[0_8px_16px_#0000002e]" : ""
+                  className={`flex h-[50px] w-full items-center justify-center rounded-[14px] transition duration-[250ms] ease-travel hover:-translate-y-1.5 active:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none md:h-14 md:w-14 md:rounded-2xl ${
+                    picked === slug ? "-translate-y-1.5 shadow-rim-raised" : "shadow-rim"
                   } ${picked && picked !== slug ? "opacity-50" : ""}`}
                   style={{ background }}
                 >
@@ -122,7 +122,7 @@ export default function Skills({ skills, projects }: SkillsProps) {
           </ul>
           <p
             aria-live={touched ? "polite" : "off"}
-            className="leading-snug text-neutral-600 md:text-lg"
+            className="leading-snug text-muted md:text-lg"
           >
             {current
               ? `What I used on ${current.project.title}.`
@@ -136,11 +136,11 @@ export default function Skills({ skills, projects }: SkillsProps) {
             key={group}
             className="relative py-2.5 md:grid md:grid-cols-[200px_1fr] md:gap-10 md:py-[1.125rem]"
           >
-            <dt className="text-[0.9375rem] leading-snug text-neutral-600 md:pt-[0.5625rem] md:text-[1.0625rem]">
+            <dt className="text-[0.9375rem] leading-snug text-muted md:pt-[0.5625rem] md:text-[1.0625rem]">
               <span
                 data-rule
                 aria-hidden
-                className="absolute inset-x-0 top-0 h-px origin-left bg-neutral-200"
+                className="absolute inset-x-0 top-0 h-px origin-left bg-rule"
               />
               {group}
             </dt>
@@ -152,7 +152,7 @@ export default function Skills({ skills, projects }: SkillsProps) {
                     <li
                       key={item}
                       className={`skill text-lg font-extrabold md:text-2xl ${
-                        order >= 0 ? "skill-used" : current ? "text-[#737373]" : ""
+                        order >= 0 ? "skill-used" : current ? "text-dim" : ""
                       }`}
                       style={
                         order >= 0
