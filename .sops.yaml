@@ -1,3 +1,0 @@
-creation_rules:
-  - path_regex: \.env
-    pgp: "BFC4102969C96E66EA6E270FB86C4C98F0F6DCBF"
