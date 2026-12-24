@@ -41,7 +41,7 @@ export default async function Home() {
       />
       <ViewTransition enter="page-enter" exit="page-exit" default="none">
         <div>
-          <SectionNav />
+          <SectionNav name={profile.firstName} photo={profile.image} />
           <main className="flex flex-col gap-12 pb-12 pt-6 md:gap-20 md:py-16">
             <Header profile={profile} socials={socials} />
             <Projects projects={projects} />

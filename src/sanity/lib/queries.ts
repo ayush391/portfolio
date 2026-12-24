@@ -30,6 +30,11 @@ const PROJECTS_QUERY = defineQuery(`*[
   tech,
   externalLink,
   linkLabel,
+  "logo": logo.asset->{
+    url,
+    "width": metadata.dimensions.width,
+    "height": metadata.dimensions.height
+  },
   "background": backgroundColor,
   "foreground": textColor,
   "cover": topImage.asset->{

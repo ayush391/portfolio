@@ -2,22 +2,22 @@
 
 import type { Project } from "@/sanity/lib/queries";
 import Link from "next/link";
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  ViewTransition,
-} from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import ScrollContainer from "react-indiana-drag-scroll";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Entrance from "./anim/entrance";
 import HoverRise from "./anim/hover-rise-anim";
 import ProjectArt from "./project-art";
+import { PROJECT_LOGO, PROJECT_PART, ProjectPart, ProjectSurface } from "./project-parts";
+import SanityImage from "./sanity-image";
 import { COLUMN, JUMP_TARGET, SectionHeading } from "./section";
 
-/** On phones, how far the next card covers this one. */
-const OVERLAPPED = "max-md:-mb-6";
+/** On phones, the next card covers the bottom of this one. */
+const OVERLAPPED = {
+  card: "max-md:-mb-6",
+  // Only the part in view moves, so it never passes over the next card.
+  surface: "max-md:bottom-6 max-md:rounded-b-none",
+};
 
 /** Where the visitor left the carousel, for when they come back to this page. */
 let carouselPosition = 0;
@@ -112,16 +112,16 @@ export default function Projects({ projects }: { projects: Project[] }) {
                   "--on-card": project.foreground,
                 } as React.CSSProperties
               }
-              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:rounded-xl md:focus-visible:outline-offset-4 md:focus-visible:outline-blue-700 ${
-                index < projects.length - 1 ? OVERLAPPED : ""
+              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:shadow-[0_-6px_20px_#00000024] max-md:[background:var(--card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:rounded-xl md:focus-visible:outline-offset-4 md:focus-visible:outline-blue-700 ${
+                index < projects.length - 1 ? OVERLAPPED.card : ""
               }`}
             >
-              <HoverRise className="rounded-[inherit] max-md:absolute max-md:inset-0 max-md:!shadow-[0_-6px_20px_#00000024]">
-                <ViewTransition
-                  name={`project-${project.slug}`}
-                  share="project"
-                  default="none"
-                >
+              <HoverRise
+                className={`rounded-[inherit] max-md:absolute max-md:inset-0 max-md:!shadow-none ${
+                  index < projects.length - 1 ? OVERLAPPED.surface : ""
+                }`}
+              >
+                <ProjectSurface project={project} on="card">
                   <div className="max-md:relative max-md:h-full max-md:overflow-hidden max-md:rounded-[inherit] max-md:[background:var(--card)]">
                     <ProjectArt
                       project={project}
@@ -129,27 +129,48 @@ export default function Projects({ projects }: { projects: Project[] }) {
                       loading={index < 3 ? "eager" : "lazy"}
                     />
                   </div>
-                </ViewTransition>
+                </ProjectSurface>
               </HoverRise>
               <div
-                className={`max-md:relative max-md:px-5 max-md:pt-[1.125rem] ${
+                className={`max-md:relative max-md:flex max-md:items-start max-md:gap-4 max-md:px-5 max-md:pt-[1.125rem] ${
                   index === 0
-                    ? "max-md:pb-[62%]"
+                    ? "max-md:pb-[65%]"
                     : index < projects.length - 1
                       ? "max-md:min-h-[7.25rem] max-md:pb-[2.375rem]"
                       : "max-md:pb-6"
                 }`}
               >
-                <h3
-                  className={`font-display leading-tight group-hover:underline md:mt-5 md:font-sans md:text-lg md:font-extrabold md:leading-7 ${
-                    index === 0 ? "text-[1.6875rem]" : "text-xl"
-                  }`}
-                >
-                  {project.title}
-                </h3>
-                <p className="leading-snug max-md:mt-1 md:text-neutral-600">
-                  {project.summary}
-                </p>
+                <div className="max-md:flex-1">
+                  <ProjectPart slug={project.slug} part="title">
+                    <h3
+                      className={`${PROJECT_PART} font-display leading-tight group-hover:underline md:mt-5 md:font-sans md:text-lg md:font-extrabold md:leading-7 ${
+                        index === 0 ? "text-[1.6875rem]" : "text-xl"
+                      }`}
+                    >
+                      {project.title}
+                    </h3>
+                  </ProjectPart>
+                  <ProjectPart slug={project.slug} part="detail">
+                    <p
+                      className={`${PROJECT_PART} leading-snug max-md:mt-1 md:text-neutral-600`}
+                    >
+                      {project.summary}
+                    </p>
+                  </ProjectPart>
+                </div>
+                {project.logo && (
+                  <ProjectPart slug={project.slug} part="logo">
+                    <div className={`${PROJECT_PART} ${PROJECT_LOGO}`}>
+                      <SanityImage
+                        image={project.logo}
+                        alt=""
+                        sizes="48px"
+                        draggable={false}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  </ProjectPart>
+                )}
               </div>
             </Link>
           </Entrance>

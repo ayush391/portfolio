@@ -59,6 +59,13 @@ export const project = defineType({
       validation: (Rule: any) => Rule.required().min(1),
     },
     defineField({
+      name: "logo",
+      title: "Logo",
+      type: "image",
+      description:
+        "The symbol without the name, transparent background, about 192 x 192. Shown on the card on phones.",
+    }),
+    defineField({
       name: "topImage",
       title: "Cover",
       type: "image",

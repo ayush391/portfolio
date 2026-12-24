@@ -1,9 +1,14 @@
+import {
+  PROJECT_LOGO,
+  PROJECT_PART,
+  ProjectPart,
+  ProjectSurface,
+} from "@/app/components/project-parts";
 import SanityImage from "@/app/components/sanity-image";
 import { getProjects } from "@/sanity/lib/queries";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 
 interface ProjectPageProps {
@@ -62,13 +67,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       {/* Overscroll and the area beside a notch show the html background. */}
       <style>{`html{background:${project.background}}`}</style>
       {/* Opens out of this project's card on the home page, and closes back into it. */}
-      <ViewTransition
-        name={`project-${project.slug}`}
-        share="project"
-        enter="page-enter"
-        exit="page-exit"
-        default="none"
-      >
+      <ProjectSurface project={project} on="page">
         <main
           className="flex min-h-screen flex-col"
           style={{ background: project.background, color: project.foreground }}
@@ -81,11 +80,33 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
             <div className="grid items-center gap-6 md:gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14">
               <div className="flex flex-col gap-5">
-                <div>
-                  <h1 className="font-display text-3xl leading-tight md:text-5xl">
-                    {project.title}
-                  </h1>
-                  <p className="mt-3 text-lg font-bold">{project.role}</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <ProjectPart slug={project.slug} part="title">
+                      <h1
+                        className={`${PROJECT_PART} font-display text-3xl leading-tight md:text-5xl`}
+                      >
+                        {project.title}
+                      </h1>
+                    </ProjectPart>
+                    <ProjectPart slug={project.slug} part="detail">
+                      <p className={`${PROJECT_PART} mt-3 text-lg font-bold`}>
+                        {project.role}
+                      </p>
+                    </ProjectPart>
+                  </div>
+                  {project.logo && (
+                    <ProjectPart slug={project.slug} part="logo">
+                      <div className={`${PROJECT_PART} ${PROJECT_LOGO}`}>
+                        <SanityImage
+                          image={project.logo}
+                          alt=""
+                          sizes="48px"
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    </ProjectPart>
+                  )}
                 </div>
                 <p className="max-w-prose text-lg leading-relaxed">
                   {project.intro}
@@ -149,7 +170,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </Link>
           </div>
         </main>
-      </ViewTransition>
+      </ProjectSurface>
     </>
   );
 }

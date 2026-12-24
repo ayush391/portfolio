@@ -4,7 +4,7 @@ import type { Profile, SocialLink } from "@/sanity/lib/queries";
 import Image from "next/image";
 import { FaArrowRight } from "react-icons/fa";
 import Entrance from "./anim/entrance";
-import { COLUMN } from "./section";
+import { COLUMN, JUMP_TARGET } from "./section";
 import Socials from "./socials";
 
 interface HeaderProps {
@@ -15,7 +15,10 @@ interface HeaderProps {
 export default function Header({ profile, socials }: HeaderProps) {
   return (
     <header
-      className={`${COLUMN} grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 md:flex md:gap-12`}
+      id="about"
+      tabIndex={-1}
+      // The section nav returns to the very top of the page, margin included.
+      className={`${COLUMN} ${JUMP_TARGET} scroll-mt-16 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 md:flex md:gap-12`}
     >
       <Entrance delay={800}>
         {profile.image && (

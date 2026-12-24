@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "sanity-deploy": "pnpm dlx sanity deploy",
+    "sanity-deploy": "sanity deploy",
     "generate:types": "npx sanity schema extract --enforce-required-fields && npx sanity typegen generate"
   },
   "dependencies": {

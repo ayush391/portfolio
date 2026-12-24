@@ -1,20 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COLUMN } from "./section";
+import Image from "next/image";
 
 const SECTIONS = [
+  { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ];
 
+interface SectionNavProps {
+  name: string;
+  /** Stands for the top of the page: the intro and the social links. */
+  photo: string | null;
+}
+
 /**
  * Jump links in thumb reach on phones and tablets. They tuck away while the
  * visitor reads down the page, and return as soon as they scroll up.
  */
-export default function SectionNav() {
+export default function SectionNav({ name, photo }: SectionNavProps) {
   const [current, setCurrent] = useState<string>();
   const [tucked, setTucked] = useState(false);
   const jumpedTo = useRef<string>(undefined);
@@ -76,7 +83,7 @@ export default function SectionNav() {
   return (
     <nav
       aria-label="Sections"
-      className={`pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10 flex justify-center transition-[transform,opacity] duration-300 ease-out focus-within:!translate-y-0 focus-within:!opacity-100 motion-reduce:transition-none md:[@media(pointer:fine)]:hidden ${
+      className={`pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10 flex justify-center [view-transition-name:section-nav] transition-[transform,opacity] duration-300 ease-out focus-within:!translate-y-0 focus-within:!opacity-100 motion-reduce:transition-none md:[@media(pointer:fine)]:hidden ${
         tucked ? "translate-y-20 opacity-0" : ""
       }`}
     >
@@ -87,9 +94,23 @@ export default function SectionNav() {
               href={`#${id}`}
               aria-current={current === id || undefined}
               onClick={(event) => jump(event, id)}
-              className="flex h-11 items-center rounded-full px-3 text-sm font-bold text-neutral-600 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 active:opacity-60 aria-[current]:bg-neutral-900 aria-[current]:text-white"
+              className={`flex h-11 items-center rounded-full text-xs font-bold text-neutral-600 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 active:opacity-60 min-[360px]:text-sm ${
+                id === "about" && photo
+                  ? "group w-11 justify-center"
+                  : "px-1.5 aria-[current]:bg-neutral-900 aria-[current]:text-white min-[360px]:px-2 min-[390px]:px-2.5 min-[430px]:px-3"
+              }`}
             >
-              {label}
+              {id === "about" && photo ? (
+                <Image
+                  src={photo}
+                  alt={`About ${name}`}
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 rounded-full object-cover ring-neutral-900 ring-offset-2 group-aria-[current]:ring-2"
+                />
+              ) : (
+                label
+              )}
             </a>
           </li>
         ))}

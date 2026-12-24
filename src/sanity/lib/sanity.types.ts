@@ -74,6 +74,18 @@ export type Project = {
   description: string;
   highlights: Array<string>;
   tech: Array<string>;
+  logo?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   topImage: {
     asset?: {
       _ref: string;
@@ -276,7 +288,7 @@ export type PROFILE_QUERYResult = {
   }> | null;
 } | null;
 // Variable: PROJECTS_QUERY
-// Query: *[  _type == "project" && featured == true && defined(slug.current)] | order(order asc){  "slug": slug.current,  title,  "summary": shortDescription,  role,  "intro": description,  highlights,  tech,  externalLink,  linkLabel,  "background": backgroundColor,  "foreground": textColor,  "cover": topImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  },  "banner": bottomImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  }}
+// Query: *[  _type == "project" && featured == true && defined(slug.current)] | order(order asc){  "slug": slug.current,  title,  "summary": shortDescription,  role,  "intro": description,  highlights,  tech,  externalLink,  linkLabel,  "logo": logo.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  },  "background": backgroundColor,  "foreground": textColor,  "cover": topImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  },  "banner": bottomImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  }}
 export type PROJECTS_QUERYResult = Array<{
   slug: string;
   title: string;
@@ -287,6 +299,11 @@ export type PROJECTS_QUERYResult = Array<{
   tech: Array<string>;
   externalLink: string | null;
   linkLabel: string | null;
+  logo: {
+    url: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
   background: string;
   foreground: string;
   cover: {

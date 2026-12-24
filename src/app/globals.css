@@ -6,6 +6,20 @@
     overflow-x: hidden;
     /* Room above jump targets, and focused links kept clear of the section nav. */
     scroll-padding: 1.5rem 0 5rem;
+    /* A project card's corners. On phones, the next card covers the bottom ones. */
+    --card-corners: 1.5rem 1.5rem 0 0;
+}
+
+@media (min-width: 768px) {
+    :root {
+        --card-corners: 0.75rem;
+    }
+}
+
+/* What slides in from the right must not widen the page, which would move the
+   section nav on phones. */
+body {
+    overflow-x: clip;
 }
 
 /* Entrance of the header and project cards, on the first load only. */
@@ -52,20 +66,61 @@
     z-index: 1;
 }
 
-::view-transition-group(.project) {
-    z-index: 2;
+::view-transition-group(.project),
+::view-transition-image-pair(.project) {
     animation-duration: 0.4s;
     animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-/* Crop the card and the page to the moving box instead of stretching them. */
+::view-transition-group(.project) {
+    z-index: 2;
+}
+
+/* The moving box crops the card and the page, at their real size, and trades the
+   card's corners for the page's square ones. */
+::view-transition-image-pair(.project) {
+    overflow: clip;
+    animation-name: card-corners;
+    animation-fill-mode: both;
+}
+
+::view-transition-image-pair(.project-to-page) {
+    animation-direction: reverse;
+}
+
 ::view-transition-old(.project),
 ::view-transition-new(.project) {
-    height: 100%;
-    object-fit: cover;
-    object-position: top left;
-    overflow: clip;
-    animation-duration: 0.3s;
+    inline-size: auto;
+}
+
+::view-transition-old(.project) {
+    animation: 0.12s ease-out both page-fade-out;
+}
+
+::view-transition-new(.project) {
+    animation: 0.2s ease-out 0.14s both page-fade-in;
+}
+
+/* On phones, the parts on the card's colour ride above it: the title and logo move
+   to their places on the page, and the summary makes way for the role. */
+::view-transition-group(.project-part) {
+    z-index: 3;
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+::view-transition-old(.project-detail),
+::view-transition-new(.project-detail) {
+    inline-size: auto;
+    animation-duration: 0.12s;
+}
+
+::view-transition-new(.project-detail) {
+    animation-delay: 0.16s;
+}
+
+::view-transition-group(section-nav) {
+    z-index: 4;
 }
 
 @keyframes page-fade-out {
@@ -74,8 +129,25 @@
     }
 }
 
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes card-corners {
+    from {
+        border-radius: 0;
+    }
+
+    to {
+        border-radius: var(--card-corners);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*),
+    ::view-transition-image-pair(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
         animation: none !important;
