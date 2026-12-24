@@ -1,8 +1,9 @@
-const { NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET, NODE_ENV } =
-  process.env;
+const { env } = process;
 
-/** Where this site's own images are stored. */
-const SANITY_IMAGES = `/images/${NEXT_PUBLIC_SANITY_PROJECT_ID}/${NEXT_PUBLIC_SANITY_DATASET}/`;
+/** Where this site's own images are stored. The same settings as src/sanity/env.ts. */
+const SANITY_IMAGES = `/images/${
+  env.NEXT_PUBLIC_SANITY_PROJECT_ID || env.SANITY_STUDIO_PROJECT_ID
+}/${env.NEXT_PUBLIC_SANITY_DATASET || env.SANITY_STUDIO_DATASET}/`;
 
 /**
  * Anything the pages load from a new host has to be added here.
@@ -14,7 +15,7 @@ const SANITY_IMAGES = `/images/${NEXT_PUBLIC_SANITY_PROJECT_ID}/${NEXT_PUBLIC_SA
 const csp = [
   "default-src 'self'",
   // React's development build uses eval for its error messages.
-  `script-src 'self' 'unsafe-inline'${NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   // next/image serves everything from this site except SVGs, which it leaves on Sanity.
