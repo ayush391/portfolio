@@ -1,14 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-        port: "",
-        pathname: "/**",
-      },
-    ],
+  async redirects() {
+    // Projects that used to have their own page.
+    return ["/projects", "/projects/blogapp", "/projects/stageverse"].map(
+      (source) => ({ source, destination: "/", permanent: false }),
+    );
   },
 };
 

@@ -1,23 +1,21 @@
-"use client";
-
-import { SiteSettings, SocialLinks } from "@/sanity/lib/sanity.types";
+import { profile } from "@/content/profile";
+import { COLUMN } from "./section";
 import Socials from "./socials";
 
-interface FooterProps {
-  siteSettings: SiteSettings | null;
-  socialLinks: SocialLinks[];
-}
-
-export default function Footer({ siteSettings, socialLinks }: FooterProps) {
+export default function Footer() {
   return (
-    <footer className="bg-black text-white dark:bg-gray-900">
-      <div className="flex mx-auto items-center gap-5 md:flex-row md:justify-between flex-col w-full max-w-4xl p-4 py-6 lg:py-8">
-        <div className="text-sm text-gray-500 sm:text-center dark:text-gray-400 ">
-          {siteSettings?.footerCopyright ||
-            `© ${new Date().getFullYear()} All Rights Reserved.`}
-        </div>
-        <div>
-          <Socials socialLinks={socialLinks} />
+    <footer className="bg-black text-white">
+      <div className={`${COLUMN} flex flex-col gap-6 py-12`}>
+        <h2 className="font-display text-2xl">Get in touch</h2>
+        <a
+          href={`mailto:${profile.email}`}
+          className="w-fit break-all text-lg underline decoration-neutral-500 underline-offset-4 hover:decoration-current"
+        >
+          {profile.email}
+        </a>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Socials />
+          <p className="text-neutral-400">{profile.location}</p>
         </div>
       </div>
     </footer>

@@ -1,49 +1,32 @@
 "use client";
 
-import { SocialLinks } from "@/sanity/lib/sanity.types";
-import {
-  FaGithub,
-  FaLinkedin,
-  FaEnvelope,
-  FaCode,
-  FaFilePdf,
-  FaInstagram,
-  FaReddit,
-  FaTwitter,
-} from "react-icons/fa";
-import { useChain, useSpringRef } from "@react-spring/web";
-import Link from "next/link";
-import BgSpringAnim from "./anim/bg-spring-anim";
-import Trail from "./anim/trail-anim";
+import { profile } from "@/content/profile";
+import { FaCode, FaEnvelope, FaGithub, FaLinkedin } from "react-icons/fa";
 
-interface SocialsProps {
-  socialLinks: SocialLinks[];
-}
+const LINKS = [
+  { label: "GitHub", href: profile.github, Icon: FaGithub },
+  { label: "LinkedIn", href: profile.linkedin, Icon: FaLinkedin },
+  { label: "Email", href: `mailto:${profile.email}`, Icon: FaEnvelope },
+  { label: "LeetCode", href: profile.leetcode, Icon: FaCode },
+];
 
-const iconMap: Record<string, React.ReactNode> = {
-  GithubOutlined: <FaGithub className="text-2xl" />,
-  LinkedinOutlined: <FaLinkedin className="text-2xl" />,
-  MailOutlined: <FaEnvelope className="text-2xl" />,
-  CodeOutlined: <FaCode className="text-2xl" />,
-  FilePdfOutlined: <FaFilePdf className="text-2xl" />,
-  InstagramOutlined: <FaInstagram className="text-2xl" />,
-  RedditOutlined: <FaReddit className="text-2xl" />,
-  TwitterOutlined: <FaTwitter className="text-2xl" />,
-};
-
-export default function Socials({ socialLinks }: SocialsProps) {
-  const socialRef = useSpringRef();
-  useChain([socialRef], [0.5]);
-
+export default function Socials() {
   return (
-    <div className="flex gap-8 w-full max-w-4xl">
-      <Trail animRef={socialRef}>
-        {socialLinks.map((link) => (
-          <Link key={link._id} href={link.url || ""} target="_blank">
-            <BgSpringAnim>{iconMap[link.icon || ""] || null}</BgSpringAnim>
-          </Link>
-        ))}
-      </Trail>
-    </div>
+    <ul className="-mx-2.5 flex gap-1">
+      {LINKS.map(({ label, href, Icon }) => (
+        <li key={label}>
+          <a
+            href={href}
+            target={href.startsWith("mailto:") ? undefined : "_blank"}
+            rel="noreferrer"
+            aria-label={label}
+            title={label}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-2xl transition-colors hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+          >
+            <Icon aria-hidden />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

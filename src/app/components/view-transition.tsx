@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "@react-spring/web";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, ReactNode } from "react";
 
@@ -24,6 +25,8 @@ export default function ViewTransition({ children }: ViewTransitionProps) {
   const pathname = usePathname();
   const router = useRouter();
   const previousPathname = useRef(pathname);
+  // Also makes every react-spring animation jump straight to its end state.
+  useReducedMotion();
 
   useEffect(() => {
     if (pathname !== previousPathname.current) {

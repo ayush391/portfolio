@@ -1,59 +1,135 @@
 "use client";
 
+import { projects } from "@/content/projects";
 import { useChain, useSpringRef } from "@react-spring/web";
+import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ScrollContainer from "react-indiana-drag-scroll";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import HoverRise from "./anim/hover-rise-anim";
 import Trail from "./anim/trail-anim";
-import Card from "./ui/card";
-import { Project } from "@/sanity/lib/sanity.types";
+import { COLUMN, SectionHeading } from "./section";
 
-interface ProjectsProps {
-  projects: Project[];
-}
-
-export default function Projects({ projects }: ProjectsProps) {
-  const headingRef = useSpringRef();
+export default function Projects() {
   const projectsRef = useSpringRef();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
 
-  useChain([projectsRef, headingRef], [0.2, 1]);
+  useChain([projectsRef], [0.2]);
+
+  const updateEdges = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setEdges({
+      start: el.scrollLeft < 8,
+      end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8,
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    updateEdges();
+    el.addEventListener("scroll", updateEdges, { passive: true });
+    window.addEventListener("resize", updateEdges);
+    return () => {
+      el.removeEventListener("scroll", updateEdges);
+      window.removeEventListener("resize", updateEdges);
+    };
+  }, [updateEdges]);
+
+  const scroll = (direction: 1 | -1) => {
+    const el = scrollRef.current;
+    const card = el?.querySelector("a");
+    if (!el || !card) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    el.scrollBy({
+      // One card plus the gap between cards.
+      left: direction * (card.clientWidth + 32),
+      behavior: reduced.matches ? "auto" : "smooth",
+    });
+  };
 
   return (
-    <>
-      <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto">
-        <Trail animRef={headingRef}>
-          <div className="font-medium text-2xl">Projects</div>
-        </Trail>
-      </div>
-      {projects.length > 0 ? (
-        <ScrollContainer
-          horizontal
-          nativeMobileScroll
-          innerRef={scrollRef}
-          className="flex gap-3 md:gap-10 w-screen hover:cursor-pointer overflow-visible py-16 -my-20 md:px-16 lg:px-10  xl:px-[22%] px-5"
-        >
-          <Trail animRef={projectsRef}>
-            {projects.map((project) => (
-              <Link key={project._id} href={`/projects/${project.slug}`}>
-                <Card
-                  topImg={project.topImage}
-                  topTitle={project.title}
-                  bottomImg={project.bottomImage || ""}
-                  bgColor={project.backgroundColor || "#fff"}
-                  // bottomImageClassName={project.bottomImageClassName}
-                />
-              </Link>
-            ))}
-          </Trail>
-        </ScrollContainer>
-      ) : (
-        <div className="flex flex-col gap-8 w-full max-w-4xl mx-auto">
-          <Trail animRef={headingRef}>
-            <div>No projects found</div>
-          </Trail>
+    <section id="projects" className="flex flex-col gap-2">
+      <div className={`${COLUMN} flex items-center justify-between`}>
+        <SectionHeading>Projects</SectionHeading>
+        <div className="flex gap-2">
+          <ArrowButton
+            label="Previous projects"
+            disabled={edges.start}
+            onClick={() => scroll(-1)}
+          >
+            <FaChevronLeft aria-hidden />
+          </ArrowButton>
+          <ArrowButton
+            label="More projects"
+            disabled={edges.end}
+            onClick={() => scroll(1)}
+          >
+            <FaChevronRight aria-hidden />
+          </ArrowButton>
         </div>
-      )}
-    </>
+      </div>
+      <ScrollContainer
+        horizontal
+        nativeMobileScroll
+        innerRef={scrollRef}
+        className="flex w-full cursor-grab gap-5 py-6 active:cursor-grabbing md:gap-8"
+        // First card lines up with the content column; the rest run off the edge.
+        style={{
+          paddingInline: "max(1.25rem, calc((100% - 56rem) / 2 + 1.25rem))",
+        }}
+      >
+        <Trail animRef={projectsRef}>
+          {projects.map((project, index) => (
+            <Link
+              key={project.slug}
+              href={`/projects/${project.slug}`}
+              draggable={false}
+              className="group block w-60 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 md:w-[300px]"
+            >
+              <HoverRise>
+                <Image
+                  src={project.cover}
+                  alt=""
+                  sizes="(min-width: 768px) 300px, 240px"
+                  loading={index < 3 ? "eager" : "lazy"}
+                  draggable={false}
+                  className="h-auto w-full rounded-xl"
+                />
+              </HoverRise>
+              <h3 className="mt-5 text-lg font-extrabold group-hover:underline">
+                {project.title}
+              </h3>
+              <p className="leading-snug text-neutral-600">{project.summary}</p>
+            </Link>
+          ))}
+        </Trail>
+      </ScrollContainer>
+    </section>
+  );
+}
+
+function ArrowButton({
+  label,
+  children,
+  ...props
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-900 text-white transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-25"
+      {...props}
+    >
+      {children}
+    </button>
   );
 }

@@ -1,61 +1,33 @@
-import { client } from "@/sanity/lib/client";
-import {
-  getProfile,
-  getAllProjects,
-  getExperiences,
-  getSocialLinks,
-  getSiteSettings,
-} from "@/sanity/lib/queries";
-import type {
-  Profile,
-  Project,
-  Experience as ExperienceType,
-  SocialLink,
-  SiteSettings,
-} from "@/sanity/lib/types";
+import { profile, SITE_URL } from "@/content/profile";
 import Experience from "./components/experience";
 import Footer from "./components/footer";
 import Header from "./components/header";
 import Projects from "./components/projects";
 import Skills from "./components/skills";
 
-export const revalidate = 3600; // Revalidate every hour (ISR)
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: `${profile.firstName} ${profile.lastName}`,
+  jobTitle: profile.headline,
+  url: SITE_URL,
+  sameAs: [profile.github, profile.linkedin],
+};
 
-async function getPageData() {
-  const [profile, projects, experiences, socialLinks, siteSettings] =
-    await Promise.all([
-      getProfile(),
-      getAllProjects(),
-      getExperiences(),
-      getSocialLinks(),
-      getSiteSettings(),
-    ]);
-
-  return {
-    profile,
-    projects,
-    experiences,
-    socialLinks,
-    siteSettings,
-  };
-}
-
-export default async function Home() {
-  const { profile, projects, experiences, socialLinks, siteSettings } =
-    await getPageData();
+export default function Home() {
   return (
     <>
-      <main className="flex items-center flex-col gap-10 xl:px-24 md:px-16 px-5 py-12 ">
-        {/* header bio */}
-        <Header profile={profile} socialLinks={socialLinks} />
-        {/* projects */}
-        <Projects projects={projects} />
-        {/* experience */}
-        <Experience experiences={experiences} />
-        {/* skills */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+      />
+      <main className="flex flex-col gap-16 py-12 md:gap-20 md:py-16">
+        <Header />
+        <Projects />
+        <Experience />
         <Skills />
       </main>
-      <Footer siteSettings={siteSettings} socialLinks={socialLinks} />
+      <Footer />
     </>
   );
 }

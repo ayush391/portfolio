@@ -6,8 +6,8 @@ const AnimatedDiv = animated.div as any;
 export default function HoverRise({ children }: React.PropsWithChildren) {
   const [show, setShow] = useState<boolean>(false);
   const { y, boxShadow } = useSpring({
-    y: show ? -20 : 0,
-    boxShadow: show ? "-50px 50px 20px #00000020" : "0px 0px 20px #00000020",
+    y: show ? -12 : 0,
+    boxShadow: show ? "0px 24px 32px #00000033" : "0px 4px 16px #0000001f",
     config: { ...config.default },
   });
   const handleMouseEnter = () => {

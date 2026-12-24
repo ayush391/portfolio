@@ -1,63 +1,60 @@
 "use client";
 
+import { profile } from "@/content/profile";
+import profileImage from "@/content/images/profile.jpg";
 import { useChain, useSpringRef } from "@react-spring/web";
 import Image from "next/image";
-import Link from "next/link";
-import { urlFor } from "@/sanity/lib/image";
+import { FaArrowRight } from "react-icons/fa";
 import SlideLeft from "./anim/slide-left-anim";
 import SlideUp from "./anim/slide-up-anim";
 import Trail from "./anim/trail-anim";
+import { COLUMN } from "./section";
 import Socials from "./socials";
-import { Profile, SocialLinks } from "@/sanity/lib/sanity.types";
-import { FaArrowRight } from "react-icons/fa";
 
-interface HeaderProps {
-  profile: Profile | null;
-  socialLinks: SocialLinks[];
-}
-
-export default function Header({ profile, socialLinks }: HeaderProps) {
+export default function Header() {
   const dpRef = useSpringRef();
   const nameRef = useSpringRef();
   const bioRef = useSpringRef();
   useChain([nameRef, bioRef, dpRef], [0, 0.3, 0.8]);
-  if (!profile) throw new Error("Profile not found");
+
   return (
-    <div className="flex md:flex-row flex-col md:gap-10 gap-5 w-full max-w-4xl ">
+    <header
+      className={`${COLUMN} flex flex-col gap-6 md:flex-row md:items-center md:gap-12`}
+    >
       <SlideUp animRef={dpRef}>
         <Image
-          src={urlFor(profile.profileImage || "")
-            .width(224)
-            .height(224)
-            .url()}
+          src={profileImage}
           alt={`${profile.firstName} ${profile.lastName}`}
           width={224}
           height={224}
-          className="rounded-full w-32 h-32 md:w-56 md:h-56 object-cover"
+          priority
+          className="h-32 w-32 rounded-full object-cover md:h-56 md:w-56"
         />
       </SlideUp>
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-5">
+        <h1 className="font-display text-4xl leading-tight md:text-5xl">
           <Trail animRef={nameRef}>
-            <div className="font-medium text-4xl">{profile.firstName}</div>
-            <div className="font-medium text-4xl">{profile.lastName}</div>
+            <span className="block">{profile.firstName} </span>
+            <span className="block">{profile.lastName}</span>
           </Trail>
-        </div>
+        </h1>
         <SlideLeft animRef={bioRef}>
-          <Link href={profile.resumeUrl || ""} target="_blank">
-            <span className="flex text-white items-center gap-2 font-sans font-semibold text-lg transition duration-300 ease-in-out hover:bg-blue-500 bg-blue-400 w-fit p-2 rounded">
-              View My Resume
-              <FaArrowRight />
-            </span>
-          </Link>
+          <p className="max-w-lg text-lg leading-relaxed">{profile.bio}</p>
         </SlideLeft>
         <SlideLeft animRef={bioRef}>
-          <div className="font-sans text-sm font-semibold max-w-xs">
-            {profile.bio}
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+            <a
+              href={profile.resume}
+              target="_blank"
+              className="flex w-fit items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            >
+              View my resume
+              <FaArrowRight aria-hidden />
+            </a>
+            <Socials />
           </div>
         </SlideLeft>
-        <Socials socialLinks={socialLinks} />
       </div>
-    </div>
+    </header>
   );
 }
