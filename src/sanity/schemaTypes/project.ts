@@ -1,5 +1,8 @@
 import { defineField, defineType } from "sanity";
 
+/** The site shows any other text as plain black on white. */
+const COLOR = /^[#\w\s(),.%-]+$/;
+
 export const project = defineType({
   name: "project",
   title: "Project",
@@ -85,7 +88,7 @@ export const project = defineType({
       type: "string",
       description:
         "Hex color code or CSS gradient (e.g., #3AC9F7 or linear-gradient(#6e80ef, #61dfc7))",
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().regex(COLOR, "color"),
     }),
     defineField({
       name: "textColor",
@@ -94,7 +97,7 @@ export const project = defineType({
       description:
         "Hex color that is easy to read on the background, e.g. #ffffff",
       initialValue: "#ffffff",
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().regex(COLOR, "color"),
     }),
     defineField({
       name: "externalLink",

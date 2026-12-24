@@ -84,7 +84,18 @@ export async function getProfile(): Promise<Profile> {
   return profile;
 }
 
-export const getProjects = () => client.fetch<PROJECTS_QUERY_RESULT>(PROJECTS_QUERY, {}, options);
+/** The pages put these in <style> elements, where other text could add rules of its own. */
+const colour = (value: string, fallback: string) =>
+  /^[#\w\s(),.%-]+$/.test(value) ? value : fallback;
+
+export async function getProjects(): Promise<Project[]> {
+  const projects = await client.fetch<PROJECTS_QUERY_RESULT>(PROJECTS_QUERY, {}, options);
+  return projects.map((project) => ({
+    ...project,
+    background: colour(project.background, "#ffffff"),
+    foreground: colour(project.foreground, "#000000"),
+  }));
+}
 
 export const getExperience = () => client.fetch<EXPERIENCE_QUERY_RESULT>(EXPERIENCE_QUERY, {}, options);
 

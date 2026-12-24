@@ -16,9 +16,10 @@ export const socialLinks = defineType({
     defineField({
       name: "url",
       title: "URL",
-      type: "string",
+      type: "url",
       description: "For email, start with mailto:",
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) =>
+        Rule.required().uri({ scheme: ["https", "mailto"] }),
     }),
     defineField({
       name: "order",

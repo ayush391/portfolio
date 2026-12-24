@@ -14,14 +14,15 @@ interface ProjectSurfaceProps extends React.PropsWithChildren {
  */
 export function ProjectSurface({ project, on, children }: ProjectSurfaceProps) {
   const { slug, background } = project;
+  const surface = `surface-${slug.replace(/[^\w-]/g, "")}`;
   return (
     <>
       <style>
-        {`::view-transition-image-pair(.surface-${slug}){background:${background}}`}
+        {`::view-transition-image-pair(.${surface}){background:${background}}`}
       </style>
       <ViewTransition
         name={`project-${slug}`}
-        share={`project project-to-${on} surface-${slug}`}
+        share={`project project-to-${on} ${surface}`}
         enter={on === "page" ? "page-enter" : "none"}
         exit={on === "page" ? "page-exit" : "none"}
         default="none"
