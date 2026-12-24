@@ -1,36 +1,52 @@
-import { profile, SITE_URL } from "@/content/profile";
+import {
+  getExperience,
+  getProfile,
+  getProjects,
+  getSocialLinks,
+} from "@/sanity/lib/queries";
 import { ViewTransition } from "react";
 import Experience from "./components/experience";
 import Footer from "./components/footer";
 import Header from "./components/header";
 import Projects from "./components/projects";
 import Skills from "./components/skills";
+import { SITE_URL } from "./site";
 
-const personSchema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: `${profile.firstName} ${profile.lastName}`,
-  jobTitle: profile.headline,
-  url: SITE_URL,
-  sameAs: [profile.github, profile.linkedin],
-};
+export default async function Home() {
+  const [profile, projects, jobs, socials] = await Promise.all([
+    getProfile(),
+    getProjects(),
+    getExperience(),
+    getSocialLinks(),
+  ]);
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: `${profile.firstName} ${profile.lastName}`,
+    jobTitle: profile.headline,
+    url: SITE_URL,
+    sameAs: socials
+      .map(({ href }) => href)
+      .filter((href) => href.startsWith("http")),
+  };
 
-export default function Home() {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
+        }}
       />
       <ViewTransition enter="page-enter" exit="page-exit" default="none">
         <div>
           <main className="flex flex-col gap-16 py-12 md:gap-20 md:py-16">
-            <Header />
-            <Projects />
-            <Experience />
-            <Skills />
+            <Header profile={profile} socials={socials} />
+            <Projects projects={projects} />
+            <Experience jobs={jobs} />
+            <Skills skills={profile.skills ?? []} />
           </main>
-          <Footer />
+          <Footer location={profile.location} socials={socials} />
         </div>
       </ViewTransition>
     </>

@@ -12,25 +12,29 @@ export const experience = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'role',
+      title: 'Role',
+      type: 'string',
+      description: 'e.g. "Software Engineer"',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
       name: 'logo',
       title: 'Company Logo',
       type: 'image',
-      options: {
-        hotspot: true,
-      },
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'orgLink',
       title: 'Company Website',
       type: 'url',
-      validation: (Rule) => Rule.required(),
+      description: 'Optional',
     }),
     defineField({
       name: 'duration',
       title: 'Duration',
       type: 'string',
-      description: 'e.g., "Feb 2023 - Present" or "Sep 2021 - Oct 2021"',
+      description: 'e.g., "Sep 2023 – Present"',
       validation: (Rule) => Rule.required(),
     }),
     {
@@ -59,15 +63,15 @@ export const experience = defineType({
   preview: {
     select: {
       title: 'title',
-      subtitle: 'duration',
+      role: 'role',
+      duration: 'duration',
       media: 'logo',
-      order: 'order',
     },
     prepare(selection) {
-      const { title, subtitle, media, order } = selection;
+      const { title, role, duration, media } = selection;
       return {
-        title: title,
-        subtitle: `${subtitle} (Order: ${order})`,
+        title: `${role}, ${title}`,
+        subtitle: duration,
         media: media,
       };
     },

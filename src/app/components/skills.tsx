@@ -1,7 +1,11 @@
-import { skills } from "@/content/profile";
+import type { Profile } from "@/sanity/lib/queries";
 import { COLUMN, SectionHeading } from "./section";
 
-export default function Skills() {
+interface SkillsProps {
+  skills: NonNullable<Profile["skills"]>;
+}
+
+export default function Skills({ skills }: SkillsProps) {
   return (
     <section className={`${COLUMN} flex flex-col gap-8`}>
       <SectionHeading>Skills</SectionHeading>

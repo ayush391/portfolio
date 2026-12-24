@@ -1,124 +1,87 @@
+import { defineQuery } from "next-sanity";
 import { client } from "./client";
-import {
-  Experience,
-  Profile,
-  Project,
-  SiteSettings,
-  SocialLinks,
+import type {
+  EXPERIENCE_QUERYResult,
+  PROFILE_QUERYResult,
+  PROJECTS_QUERYResult,
+  SOCIAL_LINKS_QUERYResult,
 } from "./sanity.types";
 
-// Query to get profile data
-export async function getProfile(): Promise<Profile | null> {
-  const query = `*[_type == "profile"][0]{
-    _id,
-    _type,
-    name,
-    firstName,
-    lastName,
-    bio,
-    profileImage,
-    resumeUrl
-  }`;
+const PROFILE_QUERY = defineQuery(`*[_type == "profile"][0]{
+  firstName,
+  lastName,
+  headline,
+  bio,
+  location,
+  resumeUrl,
+  "image": profileImage.asset->url,
+  skills[]{ group, items }
+}`);
 
-  return await client.fetch(query);
-}
-
-// Query to get all featured projects for homepage
-export async function getAllProjects(): Promise<Project[]> {
-  const query = `*[_type == "project" && featured == true && defined(order)] | order(order asc){
-    _id,
-    _type,
-    title,
-    shortDescription,
-    textColor,
-    "slug": slug.current,
-    description,
-    topImage,
-    bottomImage,
-    backgroundColor,
-    externalLink,
-    technologies[]{
-      name,
-      icon
-    },
-    order,
-    featured
-  }`;
-
-  return await client.fetch(query);
-}
-
-// Query to get a single project by slug
-export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const query = `*[_type == "project" && slug.current == $slug][0]{
-    _id,
-    _type,
-    title,
-    shortDescription,
-    textColor,
-    "slug": slug.current,
-    description,
-    topImage,
-    bottomImage,
-    backgroundColor,
-    externalLink,
-    technologies[]{
-      name,
-      icon
-    },
-    order,
-    featured
-  }`;
-
-  return await client.fetch(query, { slug });
-}
-
-// Query to get all project slugs for static generation
-export async function getAllProjectSlugs(): Promise<string[]> {
-  const query = `*[_type == "project" && defined(slug.current)].slug.current`;
-
-  return await client.fetch(query);
-}
-
-// Query to get all experiences
-export async function getExperiences(): Promise<Experience[]> {
-  const query = `*[_type == "experience" && defined(order)] | order(order asc){
-    _id,
-    _type,
-    title,
-    logo,
-    orgLink,
-    duration,
-    descList,
-    order
-  }`;
-
-  return await client.fetch(query);
-}
-
-// Query to get all social links
-export async function getSocialLinks(): Promise<SocialLinks[]> {
-  const query = `*[_type == "socialLinks" && defined(order) ] | order(order asc){
-    _id,
-    _type,
-    platform,
+const PROJECTS_QUERY = defineQuery(`*[
+  _type == "project" && featured == true && defined(slug.current)
+] | order(order asc){
+  "slug": slug.current,
+  title,
+  "summary": shortDescription,
+  role,
+  "intro": description,
+  highlights,
+  tech,
+  externalLink,
+  linkLabel,
+  "background": backgroundColor,
+  "foreground": textColor,
+  "cover": topImage.asset->{
     url,
-    icon,
-    order
-  }`;
+    "width": metadata.dimensions.width,
+    "height": metadata.dimensions.height
+  },
+  "banner": bottomImage.asset->{
+    url,
+    "width": metadata.dimensions.width,
+    "height": metadata.dimensions.height
+  }
+}`);
 
-  return await client.fetch(query);
+const EXPERIENCE_QUERY = defineQuery(`*[_type == "experience"] | order(order asc){
+  _id,
+  role,
+  "company": title,
+  "href": orgLink,
+  "period": duration,
+  "points": descList,
+  "logo": logo.asset->{
+    url,
+    "width": metadata.dimensions.width,
+    "height": metadata.dimensions.height
+  }
+}`);
+
+const SOCIAL_LINKS_QUERY = defineQuery(`*[_type == "socialLinks"] | order(order asc){
+  _id,
+  "label": platform,
+  "href": url
+}`);
+
+export type Profile = NonNullable<PROFILE_QUERYResult>;
+export type Project = PROJECTS_QUERYResult[number];
+export type Job = EXPERIENCE_QUERYResult[number];
+export type SocialLink = SOCIAL_LINKS_QUERYResult[number];
+
+/** Pages ask Sanity again at most this often, so edits show up within a minute. */
+const options = { next: { revalidate: 60 } };
+
+export async function getProfile(): Promise<Profile> {
+  const profile = await client.fetch<PROFILE_QUERYResult>(PROFILE_QUERY, {}, options);
+  // Failing here keeps the last good page online instead of publishing an empty one.
+  if (!profile) throw new Error("No published profile document in Sanity");
+  return profile;
 }
 
-// Query to get site settings
-export async function getSiteSettings(): Promise<SiteSettings | null> {
-  const query = `*[_type == "siteSettings"][0]{
-    _id,
-    _type,
-    footerCopyright,
-    siteTitle,
-    siteDescription
-  }`;
+export const getProjects = () => client.fetch<PROJECTS_QUERYResult>(PROJECTS_QUERY, {}, options);
 
-  return await client.fetch(query);
-}
+export const getExperience = () => client.fetch<EXPERIENCE_QUERYResult>(EXPERIENCE_QUERY, {}, options);
+
+export const getSocialLinks = () =>
+  client.fetch<SOCIAL_LINKS_QUERYResult>(SOCIAL_LINKS_QUERY, {}, options);

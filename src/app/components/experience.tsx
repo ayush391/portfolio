@@ -1,17 +1,17 @@
 "use client";
 
-import { experience, type Job } from "@/content/profile";
-import Image from "next/image";
+import type { Job } from "@/sanity/lib/queries";
 import SlideUp from "./anim/slide-up-anim";
+import SanityImage from "./sanity-image";
 import { COLUMN, SectionHeading } from "./section";
 
-export default function Experience() {
+export default function Experience({ jobs }: { jobs: Job[] }) {
   return (
     <section className={`${COLUMN} flex flex-col gap-8`}>
       <SectionHeading>Experience</SectionHeading>
       <ol className="flex flex-col gap-5">
-        {experience.map((job) => (
-          <li key={`${job.company} ${job.period}`}>
+        {jobs.map((job) => (
+          <li key={job._id}>
             <SlideUp>
               <JobCard {...job} />
             </SlideUp>
@@ -26,16 +26,12 @@ function JobCard({ role, company, href, logo, period, points }: Job) {
   return (
     <article className="flex flex-col gap-4 rounded-xl bg-gray-100 p-5 md:flex-row md:gap-7 md:p-7">
       <div className="flex h-12 w-12 shrink-0 items-center justify-center">
-        {logo ? (
-          <Image src={logo} alt="" className="max-h-12 w-auto" />
-        ) : (
-          <span
-            aria-hidden
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-900 font-display text-sm text-white"
-          >
-            JK
-          </span>
-        )}
+        <SanityImage
+          image={logo}
+          alt=""
+          sizes="48px"
+          className="max-h-12 w-auto"
+        />
       </div>
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex flex-col justify-between gap-x-6 md:flex-row md:items-baseline">

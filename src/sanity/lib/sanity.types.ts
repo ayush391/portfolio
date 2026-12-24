@@ -19,9 +19,9 @@ export type SiteSettings = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  footerCopyright?: string;
-  siteTitle?: string;
-  siteDescription?: string;
+  footerCopyright: string;
+  siteTitle: string;
+  siteDescription: string;
 };
 
 export type SocialLinks = {
@@ -30,10 +30,9 @@ export type SocialLinks = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  platform?: string;
-  url?: string;
-  icon?: string;
-  order?: number;
+  platform: string;
+  url: string;
+  order: number;
 };
 
 export type Experience = {
@@ -42,8 +41,9 @@ export type Experience = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  logo?: {
+  title: string;
+  role: string;
+  logo: {
     asset?: {
       _ref: string;
       _type: "reference";
@@ -56,9 +56,9 @@ export type Experience = {
     _type: "image";
   };
   orgLink?: string;
-  duration?: string;
-  descList?: Array<string>;
-  order?: number;
+  duration: string;
+  descList: Array<string>;
+  order: number;
 };
 
 export type Project = {
@@ -67,11 +67,14 @@ export type Project = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  shortDescription?: string;
-  slug?: Slug;
-  description?: string;
-  topImage?: {
+  title: string;
+  shortDescription: string;
+  slug: Slug;
+  role: string;
+  description: string;
+  highlights: Array<string>;
+  tech: Array<string>;
+  topImage: {
     asset?: {
       _ref: string;
       _type: "reference";
@@ -83,7 +86,7 @@ export type Project = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  bottomImage?: {
+  bottomImage: {
     asset?: {
       _ref: string;
       _type: "reference";
@@ -95,15 +98,11 @@ export type Project = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  backgroundColor?: string;
-  textColor?: string;
+  backgroundColor: string;
+  textColor: string;
   externalLink?: string;
-  technologies?: Array<{
-    name?: string;
-    icon?: string;
-    _key: string;
-  }>;
-  order?: number;
+  linkLabel?: string;
+  order: number;
   featured?: boolean;
 };
 
@@ -113,11 +112,13 @@ export type Profile = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  name?: string;
-  firstName?: string;
-  lastName?: string;
-  bio?: string;
-  profileImage?: {
+  name: string;
+  firstName: string;
+  lastName: string;
+  headline: string;
+  location: string;
+  bio: string;
+  profileImage: {
     asset?: {
       _ref: string;
       _type: "reference";
@@ -129,7 +130,13 @@ export type Profile = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  resumeUrl?: string;
+  resumeUrl: string;
+  skills?: Array<{
+    group: string;
+    items: Array<string>;
+    _type: "skillGroup";
+    _key: string;
+  }>;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -153,25 +160,25 @@ export type SanityImagePalette = {
 
 export type SanityImageDimensions = {
   _type: "sanity.imageDimensions";
-  height?: number;
-  width?: number;
-  aspectRatio?: number;
+  height: number;
+  width: number;
+  aspectRatio: number;
 };
 
 export type SanityImageHotspot = {
   _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
 };
 
 export type SanityFileAsset = {
@@ -239,7 +246,7 @@ export type Geopoint = {
 
 export type Slug = {
   _type: "slug";
-  current?: string;
+  current: string;
   source?: string;
 };
 
@@ -252,3 +259,67 @@ export type SanityAssetSourceData = {
 
 export type AllSanitySchemaTypes = SiteSettings | SocialLinks | Experience | Project | Profile | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
 export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: ./src/sanity/lib/queries.ts
+// Variable: PROFILE_QUERY
+// Query: *[_type == "profile"][0]{  firstName,  lastName,  headline,  bio,  location,  resumeUrl,  "image": profileImage.asset->url,  skills[]{ group, items }}
+export type PROFILE_QUERYResult = {
+  firstName: string;
+  lastName: string;
+  headline: string;
+  bio: string;
+  location: string;
+  resumeUrl: string;
+  image: string | null;
+  skills: Array<{
+    group: string;
+    items: Array<string>;
+  }> | null;
+} | null;
+// Variable: PROJECTS_QUERY
+// Query: *[  _type == "project" && featured == true && defined(slug.current)] | order(order asc){  "slug": slug.current,  title,  "summary": shortDescription,  role,  "intro": description,  highlights,  tech,  externalLink,  linkLabel,  "background": backgroundColor,  "foreground": textColor,  "cover": topImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  },  "banner": bottomImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  }}
+export type PROJECTS_QUERYResult = Array<{
+  slug: string;
+  title: string;
+  summary: string;
+  role: string;
+  intro: string;
+  highlights: Array<string>;
+  tech: Array<string>;
+  externalLink: string | null;
+  linkLabel: string | null;
+  background: string;
+  foreground: string;
+  cover: {
+    url: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+  banner: {
+    url: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+}>;
+// Variable: EXPERIENCE_QUERY
+// Query: *[_type == "experience"] | order(order asc){  _id,  role,  "company": title,  "href": orgLink,  "period": duration,  "points": descList,  "logo": logo.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  }}
+export type EXPERIENCE_QUERYResult = Array<{
+  _id: string;
+  role: string;
+  company: string;
+  href: string | null;
+  period: string;
+  points: Array<string>;
+  logo: {
+    url: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+}>;
+// Variable: SOCIAL_LINKS_QUERY
+// Query: *[_type == "socialLinks"] | order(order asc){  _id,  "label": platform,  "href": url}
+export type SOCIAL_LINKS_QUERYResult = Array<{
+  _id: string;
+  label: string;
+  href: string;
+}>;
+

@@ -2,5 +2,5 @@
   "path": "./src/**/*.{ts,tsx,js,jsx}",
   "schema": "schema.json",
   "generates": "./src/sanity/lib/sanity.types.ts",
-  "overloadClientMethods": true
+  "overloadClientMethods": false
 }

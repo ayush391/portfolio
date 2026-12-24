@@ -7,4 +7,8 @@ import { defineCliConfig } from "sanity/cli";
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
 const dataset = process.env.SANITY_STUDIO_DATASET;
 
-export default defineCliConfig({ api: { projectId, dataset } });
+export default defineCliConfig({
+  api: { projectId, dataset },
+  // https://ayush391-portfolio.sanity.studio
+  deployment: { appId: "suf1i6mvwe1g9h4mk0vf8xw5" },
+});

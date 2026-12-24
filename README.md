@@ -20,12 +20,13 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 ## Editing the content
 
-The site reads its text and images from the repo, not from Sanity:
+Text and images live in Sanity. Edit them in the [Studio](https://ayush391-portfolio.sanity.studio/) and publish; the site picks up changes within about a minute.
 
-- `src/content/profile.ts`: bio, links, experience and skills
-- `src/content/projects.ts`: projects, in carousel order
-- `src/content/images/`: covers (900x1200) and banners (1440x1000, transparent)
-- `public/Ayush_Kapoor_Resume.pdf`: the resume behind "View my resume"
+- **Project**: covers are 900 x 1200, banners 1440 x 1000 with a transparent background. "Display Order" sets the carousel order, and turning "Featured" off hides a project.
+- **Experience**, **Profile** (bio, skills, resume link) and **Social Links**.
+- `public/Ayush_Kapoor_Resume.pdf` is the resume the profile links to.
+
+After changing a schema in `src/sanity/schemaTypes`, run `pnpm sanity-deploy` to update the Studio and `pnpm generate:types` to update the query types. Both need the Sanity CLI signed in to an account that belongs to the project.
 
 ## Learn More
 

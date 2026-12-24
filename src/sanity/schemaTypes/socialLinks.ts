@@ -10,21 +10,14 @@ export const socialLinks = defineType({
       title: "Platform",
       type: "string",
       description:
-        "Social media platform name (e.g., GitHub, LinkedIn, Resume)",
+        "The name visitors see. GitHub, LinkedIn, Email and LeetCode have their own icon.",
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "url",
       title: "URL",
       type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "icon",
-      title: "Icon Identifier",
-      type: "string",
-      description:
-        "Ant Design icon identifier (e.g., GithubOutlined, LinkedinOutlined, FilePdfOutlined, CodeOutlined, MailOutlined)",
+      description: "For email, start with mailto:",
       validation: (Rule) => Rule.required(),
     }),
     defineField({

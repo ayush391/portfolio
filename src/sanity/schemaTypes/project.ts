@@ -1,5 +1,4 @@
 import { defineField, defineType } from "sanity";
-import { IconPicker } from "../components/IconPicker";
 
 export const project = defineType({
   name: "project",
@@ -14,10 +13,10 @@ export const project = defineType({
     }),
     defineField({
       name: "shortDescription",
-      title: "Short Description",
+      title: "Summary",
       type: "string",
       description:
-        "A brief summary for cards and previews (1-2 sentences, max 160 characters)",
+        "One line, shown under the card and used as the page's search description",
       validation: (Rule) => Rule.required().max(160),
     }),
     defineField({
@@ -31,26 +30,46 @@ export const project = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: "description",
-      title: "Description",
-      type: "text",
+      name: "role",
+      title: "Your role",
+      type: "string",
+      description: 'e.g. "Software engineer, RaftLabs" or "Personal project"',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "description",
+      title: "Introduction",
+      type: "text",
+      description: "The paragraph at the top of the project page",
+      validation: (Rule) => Rule.required(),
+    }),
+    {
+      name: "highlights",
+      title: "What I built",
+      type: "array",
+      of: [{ type: "string" }],
+      validation: (Rule: any) => Rule.required().min(1),
+    },
+    {
+      name: "tech",
+      title: "Built with",
+      type: "array",
+      of: [{ type: "string" }],
+      options: { layout: "tags" },
+      validation: (Rule: any) => Rule.required().min(1),
+    },
+    defineField({
       name: "topImage",
-      title: "Top Image (Logo)",
+      title: "Cover",
       type: "image",
-      options: {
-        hotspot: true,
-      },
+      description: "Carousel card, portrait: 900 x 1200",
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "bottomImage",
-      title: "Bottom Image (Screenshot)",
+      title: "Banner",
       type: "image",
-      options: {
-        hotspot: true,
-      },
+      description: "Project page, transparent background: 1440 x 1000",
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -66,44 +85,29 @@ export const project = defineType({
       title: "Text Color",
       type: "string",
       description:
-        "Text color for this project (CSS color, e.g. 'white', '#fff', 'black'). Optional.",
-      initialValue: "#fff",
-      validation: (Rule) => Rule.optional(),
+        "Hex color that is easy to read on the background, e.g. #ffffff",
+      initialValue: "#ffffff",
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "externalLink",
       title: "External Link",
       type: "url",
-      description: "Link to the live project",
+      description: "Live project or case study. Optional.",
     }),
-    {
-      name: "technologies",
-      title: "Technologies Used",
-      type: "array",
-      of: [
-        {
-          type: "object",
-          fields: [
-            {
-              name: "name",
-              title: "Technology Name",
-              type: "string",
-              validation: (Rule: any) => Rule.required(),
-            },
-            {
-              name: "icon",
-              title: "Icon",
-              type: "string",
-              description: "Select a React Icon from the picker below",
-              components: {
-                input: IconPicker,
-              },
-              validation: (Rule: any) => Rule.required(),
-            },
-          ],
-        },
-      ],
-    },
+    defineField({
+      name: "linkLabel",
+      title: "Link label",
+      type: "string",
+      description: 'Text on the link button, e.g. "Visit smartiwos.com"',
+      hidden: ({ document }) => !document?.externalLink,
+      validation: (Rule) =>
+        Rule.custom((label, { document }) =>
+          document?.externalLink && !label
+            ? "Add the text for the link button"
+            : true,
+        ),
+    }),
     defineField({
       name: "order",
       title: "Display Order",
@@ -115,7 +119,7 @@ export const project = defineType({
       name: "featured",
       title: "Featured",
       type: "boolean",
-      description: "Display on homepage",
+      description: "Show on the site. Turn off to hide the project.",
       initialValue: true,
     }),
   ],
@@ -129,7 +133,7 @@ export const project = defineType({
   preview: {
     select: {
       title: "title",
-      media: "bottomImage",
+      media: "topImage",
       order: "order",
     },
     prepare(selection) {

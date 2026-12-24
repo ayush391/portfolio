@@ -1,6 +1,6 @@
-import { getProject, projects } from "@/content/projects";
+import SanityImage from "@/app/components/sanity-image";
+import { getProjects } from "@/sanity/lib/queries";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
@@ -10,16 +10,16 @@ interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const projects = await getProjects();
   return projects.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
-  const project = getProject((await params).slug);
+  const { slug } = await params;
+  const project = (await getProjects()).find((project) => project.slug === slug);
   if (!project) return {};
   const url = `/projects/${project.slug}`;
   return {
@@ -41,6 +41,7 @@ const LINK =
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
+  const projects = await getProjects();
   const index = projects.findIndex((project) => project.slug === slug);
   if (index === -1) notFound();
 
@@ -77,9 +78,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <p className="max-w-prose text-lg leading-relaxed">
                 {project.intro}
               </p>
-              {project.link && (
+              {project.externalLink && (
                 <a
-                  href={project.link.href}
+                  href={project.externalLink}
                   target="_blank"
                   rel="noreferrer"
                   className={`${LINK} mt-1 px-4 py-2.5 transition-opacity hover:opacity-85`}
@@ -88,18 +89,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     color: project.background,
                   }}
                 >
-                  {project.link.label}
+                  {project.linkLabel}
                   <FaArrowRight aria-hidden />
                 </a>
               )}
             </div>
-              <Image
-                src={project.banner}
-                alt={`Screens from ${project.title}`}
-                priority
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="h-auto w-full"
-              />
+            <SanityImage
+              image={project.banner}
+              alt={`Screens from ${project.title}`}
+              priority
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="h-auto w-full"
+            />
           </div>
 
           <div className="grid gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14">

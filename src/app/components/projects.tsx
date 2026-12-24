@@ -1,7 +1,6 @@
 "use client";
 
-import { projects } from "@/content/projects";
-import Image from "next/image";
+import type { Project } from "@/sanity/lib/queries";
 import Link from "next/link";
 import {
   useCallback,
@@ -14,12 +13,13 @@ import ScrollContainer from "react-indiana-drag-scroll";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Entrance from "./anim/entrance";
 import HoverRise from "./anim/hover-rise-anim";
+import SanityImage from "./sanity-image";
 import { COLUMN, SectionHeading } from "./section";
 
 /** Where the visitor left the carousel, for when they come back to this page. */
 let carouselPosition = 0;
 
-export default function Projects() {
+export default function Projects({ projects }: { projects: Project[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -102,8 +102,8 @@ export default function Projects() {
                   share="project"
                   default="none"
                 >
-                  <Image
-                    src={project.cover}
+                  <SanityImage
+                    image={project.cover}
                     alt=""
                     sizes="(min-width: 768px) 300px, 240px"
                     loading={index < 3 ? "eager" : "lazy"}
