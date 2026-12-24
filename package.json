@@ -8,34 +8,39 @@
     "start": "next start",
     "lint": "eslint .",
     "sanity-deploy": "sanity deploy",
-    "generate:types": "npx sanity schema extract --enforce-required-fields && npx sanity typegen generate"
+    "generate:types": "npx sanity schema extract --enforce-required-fields --force && npx sanity typegen generate"
   },
   "dependencies": {
-    "@sanity/image-url": "^1.2.0",
-    "@sanity/vision": "^4.11.0",
-    "@types/node": "20.2.5",
-    "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2",
-    "autoprefixer": "10.4.14",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
+    "@sanity/client": "^7.12.0",
+    "groq": "^6.28.2",
     "motion": "^15.0.3",
-    "next": "16.4.6",
-    "next-sanity": "^11.6.2",
-    "postcss": "8.4.24",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "react-icons": "^4.9.0",
-    "react-indiana-drag-scroll": "^2.2.0",
-    "sanity": "^4.11.0",
-    "styled-components": "^6.1.19",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-icons": "^4.12.0",
+    "react-indiana-drag-scroll": "^2.2.1"
+  },
+  "devDependencies": {
+    "@sanity/vision": "^6.28.2",
+    "@types/node": "^22",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "postcss": "^8.5.35",
+    "sanity": "^6.28.2",
+    "styled-components": "^6.7.0",
     "tailwindcss": "3.3.2",
-    "typescript": "5.0.4"
+    "typescript": "~5.9.0"
   },
   "pnpm": {
     "overrides": {
-      "@types/react": "19.2.2",
-      "@types/react-dom": "19.2.2"
+      "@types/react": "19.3.4",
+      "@types/react-dom": "19.3.0",
+      "@vercel/frameworks>js-yaml": "^3.15.2",
+      "@vercel/frameworks>smol-toml": "^1.9.0",
+      "@oclif/core>minimatch": "^11.0.8"
     }
   }
 }

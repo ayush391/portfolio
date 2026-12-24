@@ -12,6 +12,8 @@
  * ---------------------------------------------------------------------------------
  */
 
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
 // Source: schema.json
 export type SiteSettings = {
   _id: string;
@@ -35,6 +37,13 @@ export type SocialLinks = {
   order: number;
 };
 
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
 export type Experience = {
   _id: string;
   _type: "experience";
@@ -44,12 +53,7 @@ export type Experience = {
   title: string;
   role: string;
   logo: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -59,6 +63,22 @@ export type Experience = {
   duration: string;
   descList: Array<string>;
   order: number;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
 };
 
 export type Project = {
@@ -75,36 +95,21 @@ export type Project = {
   highlights: Array<string>;
   tech: Array<string>;
   logo?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
   topImage: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
   bottomImage: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -116,6 +121,12 @@ export type Project = {
   linkLabel?: string;
   order: number;
   featured?: boolean;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
 };
 
 export type Profile = {
@@ -131,12 +142,7 @@ export type Profile = {
   location: string;
   bio: string;
   profileImage: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -149,6 +155,44 @@ export type Profile = {
     _type: "skillGroup";
     _key: string;
   }>;
+};
+
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -177,20 +221,16 @@ export type SanityImageDimensions = {
   aspectRatio: number;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
+export type SanityImageMetadata = {
+  _type: "sanity.imageMetadata";
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  thumbHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
 };
 
 export type SanityFileAsset = {
@@ -204,15 +244,22 @@ export type SanityFileAsset = {
   title?: string;
   description?: string;
   altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
+  sha1hash: string;
+  extension: string;
+  mimeType: string;
+  size: number;
+  assetId: string;
   uploadId?: string;
-  path?: string;
-  url?: string;
+  path: string;
+  url: string;
   source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: "sanity.assetSourceData";
+  name?: string;
+  id?: string;
+  url?: string;
 };
 
 export type SanityImageAsset = {
@@ -226,27 +273,16 @@ export type SanityImageAsset = {
   title?: string;
   description?: string;
   altText?: string;
-  sha1hash?: string;
-  extension?: string;
-  mimeType?: string;
-  size?: number;
-  assetId?: string;
+  sha1hash: string;
+  extension: string;
+  mimeType: string;
+  size: number;
+  assetId: string;
   uploadId?: string;
-  path?: string;
-  url?: string;
+  path: string;
+  url: string;
   metadata?: SanityImageMetadata;
   source?: SanityAssetSourceData;
-};
-
-export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
 };
 
 export type Geopoint = {
@@ -256,25 +292,31 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
-};
+export type AllSanitySchemaTypes =
+  | SiteSettings
+  | SocialLinks
+  | SanityImageAssetReference
+  | Experience
+  | SanityImageCrop
+  | SanityImageHotspot
+  | Project
+  | Slug
+  | Profile
+  | SanityReleaseMetadata
+  | SystemRelease
+  | SanityImagePaletteSwatch
+  | SanityImagePalette
+  | SanityImageDimensions
+  | SanityImageMetadata
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
 
-export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
-
-export type AllSanitySchemaTypes = SiteSettings | SocialLinks | Experience | Project | Profile | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
-export declare const internalGroqTypeReferenceTo: unique symbol;
-// Source: ./src/sanity/lib/queries.ts
+// Source: src/sanity/lib/queries.ts
 // Variable: PROFILE_QUERY
 // Query: *[_type == "profile"][0]{  firstName,  lastName,  headline,  bio,  location,  resumeUrl,  "image": profileImage.asset->url,  skills[]{ group, items }}
-export type PROFILE_QUERYResult = {
+export type PROFILE_QUERY_RESULT = {
   firstName: string;
   lastName: string;
   headline: string;
@@ -287,9 +329,11 @@ export type PROFILE_QUERYResult = {
     items: Array<string>;
   }> | null;
 } | null;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: PROJECTS_QUERY
 // Query: *[  _type == "project" && featured == true && defined(slug.current)] | order(order asc){  "slug": slug.current,  title,  "summary": shortDescription,  role,  "intro": description,  highlights,  tech,  externalLink,  linkLabel,  "logo": logo.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  },  "background": backgroundColor,  "foreground": textColor,  "cover": topImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  },  "banner": bottomImage.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  }}
-export type PROJECTS_QUERYResult = Array<{
+export type PROJECTS_QUERY_RESULT = Array<{
   slug: string;
   title: string;
   summary: string;
@@ -300,26 +344,28 @@ export type PROJECTS_QUERYResult = Array<{
   externalLink: string | null;
   linkLabel: string | null;
   logo: {
-    url: string | null;
+    url: string;
     width: number | null;
     height: number | null;
   } | null;
   background: string;
   foreground: string;
   cover: {
-    url: string | null;
+    url: string;
     width: number | null;
     height: number | null;
   } | null;
   banner: {
-    url: string | null;
+    url: string;
     width: number | null;
     height: number | null;
   } | null;
 }>;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: EXPERIENCE_QUERY
 // Query: *[_type == "experience"] | order(order asc){  _id,  role,  "company": title,  "href": orgLink,  "period": duration,  "points": descList,  "logo": logo.asset->{    url,    "width": metadata.dimensions.width,    "height": metadata.dimensions.height  }}
-export type EXPERIENCE_QUERYResult = Array<{
+export type EXPERIENCE_QUERY_RESULT = Array<{
   _id: string;
   role: string;
   company: string;
@@ -327,16 +373,17 @@ export type EXPERIENCE_QUERYResult = Array<{
   period: string;
   points: Array<string>;
   logo: {
-    url: string | null;
+    url: string;
     width: number | null;
     height: number | null;
   } | null;
 }>;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: SOCIAL_LINKS_QUERY
 // Query: *[_type == "socialLinks"] | order(order asc){  _id,  "label": platform,  "href": url}
-export type SOCIAL_LINKS_QUERYResult = Array<{
+export type SOCIAL_LINKS_QUERY_RESULT = Array<{
   _id: string;
   label: string;
   href: string;
 }>;
-

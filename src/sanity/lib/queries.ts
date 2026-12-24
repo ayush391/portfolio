@@ -1,10 +1,10 @@
-import { defineQuery } from "next-sanity";
+import { defineQuery } from "groq";
 import { client } from "./client";
 import type {
-  EXPERIENCE_QUERYResult,
-  PROFILE_QUERYResult,
-  PROJECTS_QUERYResult,
-  SOCIAL_LINKS_QUERYResult,
+  EXPERIENCE_QUERY_RESULT,
+  PROFILE_QUERY_RESULT,
+  PROJECTS_QUERY_RESULT,
+  SOCIAL_LINKS_QUERY_RESULT,
 } from "./sanity.types";
 
 const PROFILE_QUERY = defineQuery(`*[_type == "profile"][0]{
@@ -69,24 +69,24 @@ const SOCIAL_LINKS_QUERY = defineQuery(`*[_type == "socialLinks"] | order(order 
   "href": url
 }`);
 
-export type Profile = NonNullable<PROFILE_QUERYResult>;
-export type Project = PROJECTS_QUERYResult[number];
-export type Job = EXPERIENCE_QUERYResult[number];
-export type SocialLink = SOCIAL_LINKS_QUERYResult[number];
+export type Profile = NonNullable<PROFILE_QUERY_RESULT>;
+export type Project = PROJECTS_QUERY_RESULT[number];
+export type Job = EXPERIENCE_QUERY_RESULT[number];
+export type SocialLink = SOCIAL_LINKS_QUERY_RESULT[number];
 
 /** Pages ask Sanity again at most this often, so edits show up within a minute. */
 const options = { next: { revalidate: 60 } };
 
 export async function getProfile(): Promise<Profile> {
-  const profile = await client.fetch<PROFILE_QUERYResult>(PROFILE_QUERY, {}, options);
+  const profile = await client.fetch<PROFILE_QUERY_RESULT>(PROFILE_QUERY, {}, options);
   // Failing here keeps the last good page online instead of publishing an empty one.
   if (!profile) throw new Error("No published profile document in Sanity");
   return profile;
 }
 
-export const getProjects = () => client.fetch<PROJECTS_QUERYResult>(PROJECTS_QUERY, {}, options);
+export const getProjects = () => client.fetch<PROJECTS_QUERY_RESULT>(PROJECTS_QUERY, {}, options);
 
-export const getExperience = () => client.fetch<EXPERIENCE_QUERYResult>(EXPERIENCE_QUERY, {}, options);
+export const getExperience = () => client.fetch<EXPERIENCE_QUERY_RESULT>(EXPERIENCE_QUERY, {}, options);
 
 export const getSocialLinks = () =>
-  client.fetch<SOCIAL_LINKS_QUERYResult>(SOCIAL_LINKS_QUERY, {}, options);
+  client.fetch<SOCIAL_LINKS_QUERY_RESULT>(SOCIAL_LINKS_QUERY, {}, options);
