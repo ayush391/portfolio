@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "@react-spring/web";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
@@ -29,8 +28,6 @@ export default function Navigation() {
   const pathname = usePathname();
   const renderedPathname = useRef(pathname);
   const traversing = useRef(false);
-  // Also makes every react-spring animation jump straight to its end state.
-  useReducedMotion();
 
   useLayoutEffect(() => {
     if (pathname !== renderedPathname.current) {

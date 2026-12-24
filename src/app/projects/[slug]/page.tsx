@@ -116,7 +116,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     href={project.externalLink}
                     target="_blank"
                     rel="noreferrer"
-                    className={`${LINK} mt-1 px-4 py-2.5 transition-opacity hover:opacity-85`}
+                    className={`${LINK} mt-1 !rounded-full px-5 py-2.5 transition-opacity hover:opacity-85`}
                     style={{
                       background: project.foreground,
                       color: project.background,

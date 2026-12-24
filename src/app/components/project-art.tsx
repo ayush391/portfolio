@@ -53,8 +53,8 @@ export default function ProjectArt({
         {...props}
         alt=""
         draggable={false}
-        className={`h-auto w-full md:rounded-xl ${
-          phone ? "max-md:absolute max-md:-bottom-10" : "max-md:hidden"
+        className={`h-auto w-full md:rounded-3xl ${
+          phone ? "max-md:absolute max-md:-bottom-10 project-drift" : "max-md:hidden"
         }`}
       />
     </picture>

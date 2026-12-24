@@ -8,42 +8,229 @@
     scroll-padding: 1.5rem 0 5rem;
     /* A project card's corners. On phones, the next card covers the bottom ones. */
     --card-corners: 1.5rem 1.5rem 0 0;
+    /* Things that arrive: fast away, long settle. The same as ARRIVE in use-arrival.ts. */
+    --arrive: cubic-bezier(0.16, 1, 0.3, 1);
+    /* Things that open, or change places. */
+    --travel: cubic-bezier(0.3, 0, 0.1, 1);
 }
 
 @media (min-width: 768px) {
     :root {
-        --card-corners: 0.75rem;
+        --card-corners: 1.5rem;
     }
 }
 
-/* What slides in from the right must not widen the page, which would move the
+/* What starts off to the side must not widen the page, which would move the
    section nav on phones. */
 body {
     overflow-x: clip;
 }
 
-/* Entrance of the header and project cards, on the first load only. */
+/* Arrivals, on the first load only: components add these classes with useFirstLoad.
+   They are CSS so that they start with the first paint, before any JavaScript.
+   Sections further down use useArrival instead. Where they start from depends on the
+   screen, but which animations there are must not: that would replay them when a
+   phone is turned. */
+:root {
+    --dock-from: inset(-30px round 99px);
+    --cards-from: translateY(70px);
+}
+
+@media (min-width: 350px) {
+    :root {
+        /* Opens from the main link, which is about this wide. */
+        --dock-from: inset(-30px calc(100% - 10.25rem) -30px -30px round 99px);
+    }
+}
+
+@media (min-width: 768px) {
+    :root {
+        --cards-from: none;
+    }
+
+    /* The covers are dealt out from the first one. */
+    .arrive-card {
+        --card-from: translateX(calc(var(--i) * -210px));
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .entrance-from-below {
-        animation: entrance-from-below 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    .arrive-portrait {
+        animation: portrait-open 1s var(--arrive) backwards;
     }
 
-    .entrance-from-right {
-        animation: entrance-from-right 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    .arrive-portrait > img {
+        animation: portrait-settle 1.3s var(--arrive) backwards;
+    }
+
+    .arrive-name {
+        animation: name-rise 0.9s var(--arrive) backwards;
+    }
+
+    .arrive-bio {
+        animation: bio-rise 0.8s var(--arrive) 0.22s backwards;
+    }
+
+    .arrive-dock li {
+        animation: icon-pop 0.6s var(--arrive) calc(0.51s + var(--i) * 0.06s) backwards;
+    }
+
+    .arrive-nav {
+        animation: nav-rise 0.8s var(--arrive) 0.45s backwards;
+    }
+
+    .arrive-dock {
+        animation: dock-open 0.75s var(--arrive) 0.38s backwards;
+    }
+
+    .arrive-cards {
+        animation: cards-rise 1s var(--arrive) 0.2s backwards;
+    }
+
+    .arrive-card {
+        animation: card-deal 1.2s var(--arrive) calc(0.26s + var(--i) * 0.025s) backwards;
+    }
+
+    /* The first project's artwork drifts as its card moves up a phone screen. */
+    @media (max-width: 767px) {
+        @supports (animation-timeline: view()) {
+            .project-drift {
+                animation: art-drift linear both;
+                animation-timeline: view();
+            }
+        }
     }
 }
 
-@keyframes entrance-from-below {
+@keyframes portrait-open {
     from {
-        opacity: 0;
-        transform: translateY(50px);
+        clip-path: inset(20% 14% round 50px);
+    }
+
+    to {
+        clip-path: inset(0 round 1.5rem);
     }
 }
 
-@keyframes entrance-from-right {
+@keyframes portrait-settle {
+    from {
+        transform: scale(1.35);
+    }
+}
+
+@keyframes name-rise {
+    from {
+        transform: translateY(105%) rotate(4deg);
+    }
+}
+
+@keyframes bio-rise {
     from {
         opacity: 0;
-        transform: translateX(100px);
+        transform: translateY(18px);
+    }
+}
+
+@keyframes dock-open {
+    from {
+        clip-path: var(--dock-from);
+    }
+
+    to {
+        clip-path: inset(-30px round 99px);
+    }
+}
+
+@keyframes icon-pop {
+    from {
+        opacity: 0;
+        transform: translateX(-22px) scale(0.5);
+    }
+}
+
+@keyframes nav-rise {
+    from {
+        transform: translateY(90px);
+    }
+}
+
+@keyframes cards-rise {
+    from {
+        transform: var(--cards-from);
+    }
+}
+
+@keyframes card-deal {
+    from {
+        transform: var(--card-from, none);
+    }
+}
+
+@keyframes art-drift {
+    from {
+        transform: translateY(34px);
+    }
+
+    to {
+        transform: translateY(-14px);
+    }
+}
+
+/* A job's points on phones, closed until it is opened. Wider screens and visitors
+   without JavaScript always have them. */
+@media (max-width: 767px) and (scripting: enabled) {
+    .fold {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition: grid-template-rows 0.4s var(--travel), visibility 0.4s;
+    }
+
+    .fold > div {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .fold[data-open="true"] {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .fold[data-open="true"][data-toggled="true"] li {
+        animation: point-rise 0.42s var(--arrive) calc(0.09s + var(--i) * 0.055s) backwards;
+    }
+}
+
+@keyframes point-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+/* A skill the picked project used: its colour sweeps in, one skill after another,
+   and leaves quickly. */
+.skill {
+    border-radius: 7px;
+    padding: 1px 7px;
+    background: linear-gradient(var(--mark, transparent), var(--mark, transparent)) 0 / 0% 100% no-repeat;
+    transition: background-size 0.12s, color 0.12s;
+}
+
+.skill-used {
+    background-size: 100% 100%;
+    color: var(--on-mark);
+    transition: background-size 0.45s var(--arrive) calc(var(--i) * 0.045s),
+        color 0.2s calc(var(--i) * 0.045s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fold,
+    .skill,
+    .skill-used {
+        transition: none;
     }
 }
 
@@ -69,7 +256,7 @@ body {
 ::view-transition-group(.project),
 ::view-transition-image-pair(.project) {
     animation-duration: 0.4s;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+    animation-timing-function: var(--travel);
 }
 
 ::view-transition-group(.project) {
@@ -106,7 +293,7 @@ body {
 ::view-transition-group(.project-part) {
     z-index: 3;
     animation-duration: 0.4s;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+    animation-timing-function: var(--travel);
 }
 
 ::view-transition-old(.project-detail),

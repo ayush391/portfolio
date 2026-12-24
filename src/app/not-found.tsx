@@ -16,7 +16,7 @@ export default function NotFound() {
       <p className="text-lg">There is nothing at this address.</p>
       <Link
         href="/"
-        className="flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:bg-blue-800"
+        className="flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2.5 font-bold text-white transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:opacity-60"
       >
         <FaArrowLeft aria-hidden />
         Back to home

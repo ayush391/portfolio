@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import ScrollContainer from "react-indiana-drag-scroll";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import Entrance from "./anim/entrance";
-import HoverRise from "./anim/hover-rise-anim";
+import { HELD, useArrival } from "./anim/use-arrival";
+import { useFirstLoad } from "./anim/use-first-load";
 import ProjectArt from "./project-art";
 import { PROJECT_LOGO, PROJECT_PART, ProjectPart, ProjectSurface } from "./project-parts";
 import SanityImage from "./sanity-image";
@@ -29,6 +29,28 @@ let carouselPosition = 0;
  */
 export default function Projects({ projects }: { projects: Project[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const firstLoad = useFirstLoad();
+  // On phones the stack is closed up until the visitor reaches it.
+  const scope = useArrival<HTMLElement>({
+    trigger: "[data-card]:nth-child(2)",
+    build: (animate, section) => {
+      if (window.matchMedia("(min-width: 768px)").matches) return [];
+      return Array.from(section.querySelectorAll<HTMLElement>("[data-card]"))
+        .slice(1)
+        .flatMap((card, index) => [
+          animate(
+            card,
+            { transform: [`translateY(${(index + 1) * -42}px)`, "none"] },
+            { ...HELD, duration: 1, delay: index * 0.03 },
+          ),
+          animate(
+            card.querySelectorAll("[data-logo]"),
+            { transform: ["rotate(-24deg) scale(0.6)", "none"] },
+            { ...HELD, duration: 0.9, delay: 0.12 + index * 0.045 },
+          ),
+        ]);
+    },
+  });
   const [edges, setEdges] = useState({ start: true, end: false });
 
   const updateEdges = useCallback(() => {
@@ -56,21 +78,19 @@ export default function Projects({ projects }: { projects: Project[] }) {
 
   const scroll = (direction: 1 | -1) => {
     const el = scrollRef.current;
-    const cards = el?.querySelectorAll("a");
+    const cards = el?.querySelectorAll<HTMLElement>("[data-card]");
     if (!el || !cards || cards.length < 2) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     el.scrollBy({
       // One card plus the gap between cards.
-      left:
-        direction *
-        (cards[1].getBoundingClientRect().left -
-          cards[0].getBoundingClientRect().left),
+      left: direction * (cards[1].offsetLeft - cards[0].offsetLeft),
       behavior: reduced.matches ? "auto" : "smooth",
     });
   };
 
   return (
     <section
+      ref={scope}
       id="projects"
       tabIndex={-1}
       className={`${JUMP_TARGET} flex flex-col gap-2`}
@@ -99,10 +119,18 @@ export default function Projects({ projects }: { projects: Project[] }) {
         nativeMobileScroll
         innerRef={scrollRef}
         // First card lines up with the content column; the rest run off the edge.
-        className="grid w-full px-[var(--edge)] pt-3 [--edge:max(1.25rem,calc((100%_-_56rem)/2_+_1.25rem))] max-md:!overflow-visible md:flex md:cursor-grab md:gap-8 md:py-6 md:active:cursor-grabbing md:[@media(pointer:coarse)]:snap-x md:[@media(pointer:coarse)]:snap-mandatory md:[@media(pointer:coarse)]:scroll-px-[var(--edge)]"
+        className={`grid w-full px-[var(--edge)] pt-3 [--edge:max(1.25rem,calc((100%_-_56rem)/2_+_1.25rem))] max-md:!overflow-visible md:flex md:cursor-grab md:gap-8 md:py-6 md:active:cursor-grabbing md:[@media(pointer:coarse)]:snap-x md:[@media(pointer:coarse)]:snap-mandatory md:[@media(pointer:coarse)]:scroll-px-[var(--edge)] ${firstLoad ? "arrive-cards" : ""}`}
       >
         {projects.map((project, index) => (
-          <Entrance key={project.slug} delay={200 + index * 100}>
+          <div
+            key={project.slug}
+            data-card
+            // The first cover lies on top of the ones dealt from under it.
+            className={firstLoad ? "arrive-card relative md:z-[var(--z)]" : ""}
+            style={
+              { "--i": index, "--z": projects.length - index } as React.CSSProperties
+            }
+          >
             <Link
               href={`/projects/${project.slug}`}
               draggable={false}
@@ -112,12 +140,12 @@ export default function Projects({ projects }: { projects: Project[] }) {
                   "--on-card": project.foreground,
                 } as React.CSSProperties
               }
-              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:shadow-[0_-6px_20px_#00000024] max-md:[background:var(--card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:rounded-xl md:focus-visible:outline-offset-4 md:focus-visible:outline-blue-700 ${
+              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:shadow-[0_-6px_20px_#00000024] max-md:[background:var(--card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:focus-visible:outline-offset-4 md:focus-visible:outline-blue-700 ${
                 index < projects.length - 1 ? OVERLAPPED.card : ""
               }`}
             >
-              <HoverRise
-                className={`rounded-[inherit] max-md:absolute max-md:inset-0 max-md:!shadow-none ${
+              <div
+                className={`rounded-[inherit] transition duration-[400ms] ease-arrive max-md:absolute max-md:inset-0 md:group-hover:-translate-y-2.5 md:group-hover:shadow-[0_18px_30px_#00000026] motion-reduce:transition-none ${
                   index < projects.length - 1 ? OVERLAPPED.surface : ""
                 }`}
               >
@@ -130,7 +158,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
                     />
                   </div>
                 </ProjectSurface>
-              </HoverRise>
+              </div>
               <div
                 className={`max-md:relative max-md:flex max-md:items-start max-md:gap-4 max-md:px-5 max-md:pt-[1.125rem] ${
                   index === 0
@@ -160,7 +188,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
                 </div>
                 {project.logo && (
                   <ProjectPart slug={project.slug} part="logo">
-                    <div className={`${PROJECT_PART} ${PROJECT_LOGO}`}>
+                    <div data-logo className={`${PROJECT_PART} ${PROJECT_LOGO}`}>
                       <SanityImage
                         image={project.logo}
                         alt=""
@@ -173,7 +201,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
                 )}
               </div>
             </Link>
-          </Entrance>
+          </div>
         ))}
       </ScrollContainer>
     </section>

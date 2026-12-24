@@ -10,6 +10,14 @@ module.exports = {
   ],
   theme: {
     extend: {
+      colors: {
+        ink: { DEFAULT: "#152a3e", soft: "#c3d3e0" },
+      },
+      transitionTimingFunction: {
+        // Set in globals.css.
+        arrive: "var(--arrive)",
+        travel: "var(--travel)",
+      },
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "cursive"],

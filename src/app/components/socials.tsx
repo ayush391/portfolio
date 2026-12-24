@@ -18,18 +18,18 @@ const ICONS: Record<string, typeof FaLink> = {
 
 export default function Socials({ links }: { links: SocialLink[] }) {
   return (
-    <ul className="-mx-2.5 flex gap-1">
-      {links.map(({ _id, label, href }) => {
+    <ul className="flex max-[349px]:-ml-2.5">
+      {links.map(({ _id, label, href }, index) => {
         const Icon = ICONS[label.toLowerCase()] ?? FaLink;
         return (
-          <li key={_id}>
+          <li key={_id} style={{ "--i": index } as React.CSSProperties}>
             <a
               href={href}
               target={href.startsWith("mailto:") ? undefined : "_blank"}
               rel="noreferrer"
               aria-label={label}
               title={label}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-2xl transition-colors hover:bg-neutral-900 hover:text-white active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-xl transition-transform duration-[250ms] ease-arrive hover:-translate-y-[3px] active:opacity-60 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
             >
               <Icon aria-hidden />
             </a>
