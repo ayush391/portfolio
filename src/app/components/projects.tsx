@@ -13,13 +13,20 @@ import ScrollContainer from "react-indiana-drag-scroll";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Entrance from "./anim/entrance";
 import HoverRise from "./anim/hover-rise-anim";
-import SanityImage from "./sanity-image";
+import ProjectArt from "./project-art";
 import { COLUMN, JUMP_TARGET, SectionHeading } from "./section";
+
+/** On phones, how far the next card covers this one. */
+const OVERLAPPED = "max-md:-mb-6";
 
 /** Where the visitor left the carousel, for when they come back to this page. */
 let carouselPosition = 0;
 
-/** A carousel of covers, or on phones a list of rows that shows every project. */
+/**
+ * A carousel of covers. On phones, a stack of overlapping cards in each project's
+ * colours, so all of them show at once: the first with its artwork, the rest as
+ * strips. The coloured part of a card is what grows into the project's page.
+ */
 export default function Projects({ projects }: { projects: Project[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -92,36 +99,55 @@ export default function Projects({ projects }: { projects: Project[] }) {
         nativeMobileScroll
         innerRef={scrollRef}
         // First card lines up with the content column; the rest run off the edge.
-        className="grid w-full gap-4 px-[var(--edge)] pt-3 [--edge:max(1.25rem,calc((100%_-_56rem)/2_+_1.25rem))] max-md:!overflow-visible md:flex md:cursor-grab md:gap-8 md:py-6 md:active:cursor-grabbing md:[@media(pointer:coarse)]:snap-x md:[@media(pointer:coarse)]:snap-mandatory md:[@media(pointer:coarse)]:scroll-px-[var(--edge)]"
+        className="grid w-full px-[var(--edge)] pt-3 [--edge:max(1.25rem,calc((100%_-_56rem)/2_+_1.25rem))] max-md:!overflow-visible md:flex md:cursor-grab md:gap-8 md:py-6 md:active:cursor-grabbing md:[@media(pointer:coarse)]:snap-x md:[@media(pointer:coarse)]:snap-mandatory md:[@media(pointer:coarse)]:scroll-px-[var(--edge)]"
       >
         {projects.map((project, index) => (
           <Entrance key={project.slug} delay={200 + index * 100}>
             <Link
               href={`/projects/${project.slug}`}
               draggable={false}
-              className="group grid grid-cols-[4.5rem_1fr] items-center gap-x-4 rounded-xl transition-opacity active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 md:block md:w-[300px] md:snap-start"
+              style={
+                {
+                  "--card": project.background,
+                  "--on-card": project.foreground,
+                } as React.CSSProperties
+              }
+              className={`group relative block rounded-3xl [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 max-md:text-[color:var(--on-card)] max-md:transition-transform max-md:active:-translate-y-1.5 max-md:focus-visible:-outline-offset-8 max-md:focus-visible:outline-[color:var(--on-card)] md:w-[300px] md:snap-start md:rounded-xl md:focus-visible:outline-offset-4 md:focus-visible:outline-blue-700 ${
+                index < projects.length - 1 ? OVERLAPPED : ""
+              }`}
             >
-              <HoverRise>
+              <HoverRise className="rounded-[inherit] max-md:absolute max-md:inset-0 max-md:!shadow-[0_-6px_20px_#00000024]">
                 <ViewTransition
                   name={`project-${project.slug}`}
                   share="project"
                   default="none"
                 >
-                  <SanityImage
-                    image={project.cover}
-                    alt=""
-                    sizes="(min-width: 768px) 300px, 72px"
-                    loading={index < 3 ? "eager" : "lazy"}
-                    draggable={false}
-                    className="h-auto w-full rounded-xl max-md:aspect-square max-md:object-cover max-md:object-top"
-                  />
+                  <div className="max-md:relative max-md:h-full max-md:overflow-hidden max-md:rounded-[inherit] max-md:[background:var(--card)]">
+                    <ProjectArt
+                      project={project}
+                      onPhones={index === 0}
+                      loading={index < 3 ? "eager" : "lazy"}
+                    />
+                  </div>
                 </ViewTransition>
               </HoverRise>
-              <div>
-                <h3 className="text-lg font-extrabold group-hover:underline max-md:leading-snug md:mt-5">
+              <div
+                className={`max-md:relative max-md:px-5 max-md:pt-[1.125rem] ${
+                  index === 0
+                    ? "max-md:pb-[62%]"
+                    : index < projects.length - 1
+                      ? "max-md:min-h-[7.25rem] max-md:pb-[2.375rem]"
+                      : "max-md:pb-6"
+                }`}
+              >
+                <h3
+                  className={`font-display leading-tight group-hover:underline md:mt-5 md:font-sans md:text-lg md:font-extrabold md:leading-7 ${
+                    index === 0 ? "text-[1.6875rem]" : "text-xl"
+                  }`}
+                >
                   {project.title}
                 </h3>
-                <p className="leading-snug text-neutral-600">
+                <p className="leading-snug max-md:mt-1 md:text-neutral-600">
                   {project.summary}
                 </p>
               </div>

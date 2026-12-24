@@ -3,7 +3,14 @@ import { useState } from "react";
 
 const AnimatedDiv = animated.div as any;
 
-export default function HoverRise({ children }: React.PropsWithChildren) {
+interface HoverRiseProps extends React.PropsWithChildren {
+  className?: string;
+}
+
+export default function HoverRise({
+  className = "",
+  children,
+}: HoverRiseProps) {
   const [show, setShow] = useState<boolean>(false);
   const { y, boxShadow } = useSpring({
     y: show ? -12 : 0,
@@ -26,7 +33,7 @@ export default function HoverRise({ children }: React.PropsWithChildren) {
         y,
         boxShadow,
       }}
-      className="rounded-xl "
+      className={className}
     >
       {children}
     </AnimatedDiv>

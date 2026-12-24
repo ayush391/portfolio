@@ -15,7 +15,7 @@ export default function Footer({ location, socials }: FooterProps) {
       tabIndex={-1}
       className={`${JUMP_TARGET} bg-black text-white`}
     >
-      <div className={`${COLUMN} flex flex-col gap-4 py-10 md:gap-6 md:py-12`}>
+      <div className={`${COLUMN} flex flex-col gap-4 pb-20 pt-10 md:gap-6 md:py-12 md:[@media(pointer:coarse)]:pb-24`}>
         <h2 className="font-display text-2xl">Get in touch</h2>
         {email && (
           <a
