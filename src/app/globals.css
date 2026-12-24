@@ -4,6 +4,8 @@
 
 :root {
     overflow-x: hidden;
+    /* Keeps jump targets and focused links clear of the section nav. */
+    scroll-padding-top: 4rem;
 }
 
 /* Entrance of the header and project cards, on the first load only. */

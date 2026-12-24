@@ -9,6 +9,7 @@ import Experience from "./components/experience";
 import Footer from "./components/footer";
 import Header from "./components/header";
 import Projects from "./components/projects";
+import SectionNav from "./components/section-nav";
 import Skills from "./components/skills";
 import { SITE_URL } from "./site";
 
@@ -40,7 +41,8 @@ export default async function Home() {
       />
       <ViewTransition enter="page-enter" exit="page-exit" default="none">
         <div>
-          <main className="flex flex-col gap-16 py-12 md:gap-20 md:py-16">
+          <SectionNav />
+          <main className="flex flex-col gap-12 pb-12 pt-6 md:gap-20 md:py-16 md:[@media(pointer:coarse)]:pt-8">
             <Header profile={profile} socials={socials} />
             <Projects projects={projects} />
             <Experience jobs={jobs} />

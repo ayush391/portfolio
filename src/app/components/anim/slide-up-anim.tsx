@@ -35,7 +35,11 @@ export default function SlideUp({
 
   return (
     <div ref={ref}>
-      <AnimatedDiv style={style}>{children}</AnimatedDiv>
+      <AnimatedDiv
+        style={style}
+        // The server sends this hidden, so show it when no script will.
+        className="[@media(scripting:none)]:!transform-none [@media(scripting:none)]:!opacity-100"
+      >{children}</AnimatedDiv>
     </div>
   );
 }

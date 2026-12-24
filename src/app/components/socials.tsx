@@ -29,7 +29,7 @@ export default function Socials({ links }: { links: SocialLink[] }) {
               rel="noreferrer"
               aria-label={label}
               title={label}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-2xl transition-colors hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-2xl transition-colors hover:bg-neutral-900 hover:text-white active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
             >
               <Icon aria-hidden />
             </a>

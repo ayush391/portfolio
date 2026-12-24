@@ -10,17 +10,18 @@ export default function HoverRise({ children }: React.PropsWithChildren) {
     boxShadow: show ? "0px 24px 32px #00000033" : "0px 4px 16px #0000001f",
     config: { ...config.default },
   });
-  const handleMouseEnter = () => {
-    setShow(true);
+  // A tap would lift the card too, and leave it up.
+  const handlePointerEnter = (event: React.PointerEvent) => {
+    if (event.pointerType === "mouse") setShow(true);
   };
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
     setShow(false);
   };
 
   return (
     <AnimatedDiv
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
       style={{
         y,
         boxShadow,

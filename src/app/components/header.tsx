@@ -15,7 +15,7 @@ interface HeaderProps {
 export default function Header({ profile, socials }: HeaderProps) {
   return (
     <header
-      className={`${COLUMN} flex flex-col gap-6 md:flex-row md:items-center md:gap-12`}
+      className={`${COLUMN} grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 md:flex md:gap-12`}
     >
       <Entrance delay={800}>
         {profile.image && (
@@ -24,12 +24,14 @@ export default function Header({ profile, socials }: HeaderProps) {
             alt={`${profile.firstName} ${profile.lastName}`}
             width={224}
             height={224}
+            sizes="(min-width: 768px) 224px, 96px"
             priority
-            className="h-32 w-32 rounded-full object-cover md:h-56 md:w-56"
+            className="h-24 w-24 rounded-full object-cover md:h-56 md:w-56"
           />
         )}
       </Entrance>
-      <div className="flex flex-1 flex-col gap-5">
+      {/* On phones the name sits beside the photo, and the rest goes below both. */}
+      <div className="contents md:flex md:flex-1 md:flex-col md:gap-5 [&>div]:col-span-2">
         <h1 className="font-display text-4xl leading-tight md:text-5xl">
           <Entrance>
             <span className="block">{profile.firstName} </span>
@@ -42,11 +44,11 @@ export default function Header({ profile, socials }: HeaderProps) {
           <p className="max-w-lg text-lg leading-relaxed">{profile.bio}</p>
         </Entrance>
         <Entrance from="right" delay={300}>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 md:gap-y-5">
             <a
               href={profile.resumeUrl}
               target="_blank"
-              className="flex w-fit items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-bold text-white transition-colors hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="flex w-fit items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-bold text-white transition-colors hover:bg-blue-800 active:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               View my resume
               <FaArrowRight aria-hidden />
