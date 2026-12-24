@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 
 interface ProjectPageProps {
@@ -47,84 +48,93 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const next = projects[(index + 1) % projects.length];
 
   return (
-    <main
-      className="flex min-h-screen flex-col"
-      style={{ background: project.background, color: project.foreground }}
+    // Opens out of this project's card on the home page, and closes back into it.
+    <ViewTransition
+      name={`project-${project.slug}`}
+      share="project"
+      enter="page-enter"
+      exit="page-exit"
+      default="none"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 py-8 md:gap-12 md:px-10 md:py-12">
-        <Link href="/" className={`${LINK} hover:underline`}>
-          <FaArrowLeft aria-hidden />
-          All projects
-        </Link>
+      <main
+        className="flex min-h-screen flex-col"
+        style={{ background: project.background, color: project.foreground }}
+      >
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 py-8 md:gap-12 md:px-10 md:py-12">
+          <Link href="/" className={`${LINK} hover:underline`}>
+            <FaArrowLeft aria-hidden />
+            All projects
+          </Link>
 
-        <div className="grid items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14">
-          <div className="flex flex-col gap-5">
-            <div>
-              <h1 className="font-display text-3xl leading-tight md:text-5xl">
-                {project.title}
-              </h1>
-              <p className="mt-3 text-lg font-bold">{project.role}</p>
-            </div>
-            <p className="max-w-prose text-lg leading-relaxed">
-              {project.intro}
-            </p>
-            {project.link && (
-              <a
-                href={project.link.href}
-                target="_blank"
-                rel="noreferrer"
-                className={`${LINK} mt-1 px-4 py-2.5 transition-opacity hover:opacity-85`}
-                style={{
-                  background: project.foreground,
-                  color: project.background,
-                }}
-              >
-                {project.link.label}
-                <FaArrowRight aria-hidden />
-              </a>
-            )}
-          </div>
-            <Image
-              src={project.banner}
-              alt={`Screens from ${project.title}`}
-              priority
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="h-auto w-full"
-            />
-        </div>
-
-        <div className="grid gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14">
-          <section className="flex flex-col gap-4">
-            <h2 className="font-display text-xl">What I built</h2>
-            <ul className="ml-4 flex max-w-prose list-disc flex-col gap-2 leading-relaxed">
-              {project.highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
-              ))}
-            </ul>
-          </section>
-          <section className="flex flex-col gap-4">
-            <h2 className="font-display text-xl">Built with</h2>
-            <ul className="flex flex-wrap gap-2">
-              {project.tech.map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded-lg border border-current px-3 py-1.5"
+          <div className="grid items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14">
+            <div className="flex flex-col gap-5">
+              <div>
+                <h1 className="font-display text-3xl leading-tight md:text-5xl">
+                  {project.title}
+                </h1>
+                <p className="mt-3 text-lg font-bold">{project.role}</p>
+              </div>
+              <p className="max-w-prose text-lg leading-relaxed">
+                {project.intro}
+              </p>
+              {project.link && (
+                <a
+                  href={project.link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${LINK} mt-1 px-4 py-2.5 transition-opacity hover:opacity-85`}
+                  style={{
+                    background: project.foreground,
+                    color: project.background,
+                  }}
                 >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+                  {project.link.label}
+                  <FaArrowRight aria-hidden />
+                </a>
+              )}
+            </div>
+              <Image
+                src={project.banner}
+                alt={`Screens from ${project.title}`}
+                priority
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="h-auto w-full"
+              />
+          </div>
 
-        <Link
-          href={`/projects/${next.slug}`}
-          className={`${LINK} mt-auto self-end hover:underline`}
-        >
-          Next: {next.title}
-          <FaArrowRight aria-hidden />
-        </Link>
-      </div>
-    </main>
+          <div className="grid gap-10 lg:grid-cols-[5fr_6fr] lg:gap-14">
+            <section className="flex flex-col gap-4">
+              <h2 className="font-display text-xl">What I built</h2>
+              <ul className="ml-4 flex max-w-prose list-disc flex-col gap-2 leading-relaxed">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            </section>
+            <section className="flex flex-col gap-4">
+              <h2 className="font-display text-xl">Built with</h2>
+              <ul className="flex flex-wrap gap-2">
+                {project.tech.map((tech) => (
+                  <li
+                    key={tech}
+                    className="rounded-lg border border-current px-3 py-1.5"
+                  >
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <Link
+            href={`/projects/${next.slug}`}
+            className={`${LINK} mt-auto self-end hover:underline`}
+          >
+            Next: {next.title}
+            <FaArrowRight aria-hidden />
+          </Link>
+        </div>
+      </main>
+    </ViewTransition>
   );
 }

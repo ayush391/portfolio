@@ -1,7 +1,7 @@
 import { profile, SITE_URL } from "@/content/profile";
 import { Metadata } from "next";
 import { Nunito, Rammetto_One } from "next/font/google";
-import ViewTransition from "./components/view-transition";
+import Navigation from "./components/navigation";
 import "./globals.css";
 
 const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
@@ -40,7 +40,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body className="bg-white font-sans text-neutral-900">
-        <ViewTransition>{children}</ViewTransition>
+        {children}
+        <Navigation />
       </body>
     </html>
   );

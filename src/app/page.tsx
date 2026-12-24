@@ -1,4 +1,5 @@
 import { profile, SITE_URL } from "@/content/profile";
+import { ViewTransition } from "react";
 import Experience from "./components/experience";
 import Footer from "./components/footer";
 import Header from "./components/header";
@@ -21,13 +22,17 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
-      <main className="flex flex-col gap-16 py-12 md:gap-20 md:py-16">
-        <Header />
-        <Projects />
-        <Experience />
-        <Skills />
-      </main>
-      <Footer />
+      <ViewTransition enter="page-enter" exit="page-exit" default="none">
+        <div>
+          <main className="flex flex-col gap-16 py-12 md:gap-20 md:py-16">
+            <Header />
+            <Projects />
+            <Experience />
+            <Skills />
+          </main>
+          <Footer />
+        </div>
+      </ViewTransition>
     </>
   );
 }

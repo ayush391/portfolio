@@ -1,38 +1,37 @@
-import { animated, config, useInView, useSpring } from "@react-spring/web";
-import { useEffect } from "react";
-import { AnimationRefWithChildrenProps } from "../types";
+import {
+  animated,
+  type AnimationProps,
+  config,
+  useInView,
+  useSpring,
+} from "@react-spring/web";
+import { useFirstLoad } from "./use-first-load";
 
 const AnimatedDiv = animated.div as any;
 
-interface SlideProps extends AnimationRefWithChildrenProps {
+interface SlideProps extends AnimationProps {
   direction?: "up" | "down";
+  children: React.ReactNode;
 }
 
 export default function SlideUp({
-  animRef,
   direction = "up",
   children,
   ...props
 }: SlideProps) {
   const [ref, inView] = useInView({ once: true });
+  const firstLoad = useFirstLoad();
   const d = direction === "up" ? 1 : -1;
 
+  const hidden = { y: 50 * d, opacity: 0 };
+  const shown = { y: 0, opacity: 1 };
+
   const style = useSpring({
-    ref: animRef,
-    from: { y: 50 * d, opacity: 0 },
-    to: {
-      y: animRef ? 0 : inView ? 0 : 50 * d,
-      opacity: animRef ? 1 : inView ? 1 : 0,
-    },
+    from: firstLoad ? hidden : shown,
+    to: !firstLoad || inView ? shown : hidden,
     config: { ...config.gentle },
     ...props,
   });
-
-  useEffect(() => {
-    if (inView && animRef) {
-      animRef.start();
-    }
-  }, [inView, animRef]);
 
   return (
     <div ref={ref}>

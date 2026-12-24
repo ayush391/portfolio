@@ -1,35 +1,42 @@
 "use client";
 
 import { projects } from "@/content/projects";
-import { useChain, useSpringRef } from "@react-spring/web";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  ViewTransition,
+} from "react";
 import ScrollContainer from "react-indiana-drag-scroll";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import Entrance from "./anim/entrance";
 import HoverRise from "./anim/hover-rise-anim";
-import Trail from "./anim/trail-anim";
 import { COLUMN, SectionHeading } from "./section";
 
+/** Where the visitor left the carousel, for when they come back to this page. */
+let carouselPosition = 0;
+
 export default function Projects() {
-  const projectsRef = useSpringRef();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-
-  useChain([projectsRef], [0.2]);
 
   const updateEdges = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
+    carouselPosition = el.scrollLeft;
     setEdges({
       start: el.scrollLeft < 8,
       end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8,
     });
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    el.scrollLeft = carouselPosition;
     updateEdges();
     el.addEventListener("scroll", updateEdges, { passive: true });
     window.addEventListener("resize", updateEdges);
@@ -82,31 +89,36 @@ export default function Projects() {
           paddingInline: "max(1.25rem, calc((100% - 56rem) / 2 + 1.25rem))",
         }}
       >
-        <Trail animRef={projectsRef}>
-          {projects.map((project, index) => (
+        {projects.map((project, index) => (
+          <Entrance key={project.slug} delay={200 + index * 100}>
             <Link
-              key={project.slug}
               href={`/projects/${project.slug}`}
               draggable={false}
               className="group block w-60 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 md:w-[300px]"
             >
               <HoverRise>
-                <Image
-                  src={project.cover}
-                  alt=""
-                  sizes="(min-width: 768px) 300px, 240px"
-                  loading={index < 3 ? "eager" : "lazy"}
-                  draggable={false}
-                  className="h-auto w-full rounded-xl"
-                />
+                <ViewTransition
+                  name={`project-${project.slug}`}
+                  share="project"
+                  default="none"
+                >
+                  <Image
+                    src={project.cover}
+                    alt=""
+                    sizes="(min-width: 768px) 300px, 240px"
+                    loading={index < 3 ? "eager" : "lazy"}
+                    draggable={false}
+                    className="h-auto w-full rounded-xl"
+                  />
+                </ViewTransition>
               </HoverRise>
               <h3 className="mt-5 text-lg font-extrabold group-hover:underline">
                 {project.title}
               </h3>
               <p className="leading-snug text-neutral-600">{project.summary}</p>
             </Link>
-          ))}
-        </Trail>
+          </Entrance>
+        ))}
       </ScrollContainer>
     </section>
   );
